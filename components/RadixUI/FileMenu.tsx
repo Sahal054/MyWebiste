@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useState, useCallback, useEffect, useMemo } from 'react'
+import React, { useState, useCallback, useMemo } from 'react'
 import * as ScrollArea from '@radix-ui/react-scroll-area'
 import * as RadioGroup from '@radix-ui/react-radio-group'
 import { Folder, FileText, ChevronRight } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useApp } from '../../context/App'
 import { useWindow } from '../../context/Window'
 
 // Dummy type to replace IMenu from the old system
@@ -16,23 +15,9 @@ export interface IMenu {
 }
 
 function useFileData(sampleData: IMenu[]) {
-    const rootItems: IMenu[] = []
-    function processData(items: IMenu[], parentId: IMenu | null = null) {
-        items.forEach((item) => {
-            if (!parentId) {
-                rootItems.push(item)
-            }
-            if (item.children) {
-                processData(item.children, item)
-            }
-        })
-    }
-    processData(sampleData) 
-
     const getItemChildren = useCallback((item: IMenu | null): IMenu[] => {
-        if (item === null) return rootItems 
-        return item.children || []
-    }, [])
+        return item === null ? sampleData : item.children || []
+    }, [sampleData])
 
     return { getItemChildren }
 }
@@ -49,7 +34,7 @@ const FileColumn: React.FC<FileColumnProps> = ({ items, selectedId, onSelect }) 
             <ScrollArea.Viewport className="h-full w-full rounded-lg p-1">
                 <RadioGroup.Root
                     value={selectedId?.toString() ?? ''}
-                    onValueChange={onSelect as any}
+                    onValueChange={value => onSelect(Number(value))}
                     className="flex flex-col space-y-px"
                 >
                     {items.map((item, index) => {
@@ -86,29 +71,26 @@ export const FileMenu: React.FC<{ initialPath?: IMenu[]; menu: IMenu[] }> = ({ i
     const { appWindow } = useWindow()
     const router = useRouter()
     const { getItemChildren } = useFileData(menu)
-    const [path, setPath] = useState<(IMenu | null)[]>([null, ...initialPath])
-
-    useEffect(() => {
-        const findPath = (items: IMenu[], targetPath: string, currentPath: IMenu[] = []): IMenu[] | null => {
+    const currentPathname = appWindow?.path || ''
+    const routePath = useMemo(() => {
+        const findPath = (items: IMenu[], ancestors: IMenu[] = []): IMenu[] | null => {
             for (const item of items) {
-                const newPath = [...currentPath, item]
-                if (item.url?.split('?')[0] === targetPath) {
-                    return newPath
-                }
-                if (item.children) {
-                    const foundPath = findPath(item.children, targetPath, newPath)
-                    if (foundPath) return foundPath
-                }
+                const next = [...ancestors, item]
+                if (item.url?.split('?')[0] === currentPathname) return next
+                const found = item.children ? findPath(item.children, next) : null
+                if (found) return found
             }
             return null
         }
-        
-        const currentPathname = appWindow?.path || ''
-        const foundPath = findPath(menu, currentPathname)
-        if (foundPath) {
-            setPath([null, ...foundPath])
-        }
-    }, [menu, appWindow?.path])
+        return [null, ...(findPath(menu) ?? initialPath)]
+    }, [menu, currentPathname, initialPath])
+    const [selection, setSelection] = useState<{ menu: IMenu[]; pathname: string; path: (IMenu | null)[] } | null>(null)
+    if (selection && (selection.menu !== menu || selection.pathname !== currentPathname)) {
+        setSelection(null)
+    }
+    const path = selection?.menu === menu && selection.pathname === currentPathname
+        ? selection.path
+        : routePath
 
     const handleSelect = useCallback(
         (columnIndex: number, item: IMenu) => {
@@ -117,9 +99,9 @@ export const FileMenu: React.FC<{ initialPath?: IMenu[]; menu: IMenu[] }> = ({ i
             }
             const newPath = path.slice(0, columnIndex + 1)
             newPath.push(item)
-            setPath(newPath)
+            setSelection({ menu, pathname: currentPathname, path: newPath })
         },
-        [path, router]
+        [path, router, menu, currentPathname]
     )
 
     const columns = useMemo(() => {

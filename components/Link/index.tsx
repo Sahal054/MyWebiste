@@ -38,7 +38,7 @@ const createStandardMenuItems = (url: string, isExternal = false): ContextMenuIt
     ]
 }
 
-export interface Props {
+export interface Props extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'onClick' | 'children' | 'contextMenu'> {
     to?: string
     href?: string
     children: React.ReactNode
@@ -54,7 +54,6 @@ export interface Props {
     disabled?: boolean
     contextMenu?: boolean
     customMenuItems?: ContextMenuItemProps[]
-    [key: string]: any 
 }
 
 const MenuWrapper = ({ children, menuItems, className = '' }: { children: React.ReactNode; menuItems: ContextMenuItemProps[]; className?: string }) => {
