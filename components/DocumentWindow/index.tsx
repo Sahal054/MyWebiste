@@ -6,85 +6,96 @@ import {
     Bold, Italic, Underline,
     AlignLeft, AlignCenter, AlignRight,
     ChevronDown, Undo, Redo,
-    X, Minus, Maximize2,
+    X, Minus, Maximize2, Download,
 } from 'lucide-react'
 import { useApp } from '../../context/App'
 import { WindowDragBoundary } from '../WindowDragBoundary'
 
 const DEFAULT_CONTENT = `<h1 style="font-size:1.75rem;font-weight:800;margin:0 0 4px;text-align:center">SAHAL M</h1>
-<p style="margin:0 0 16px;text-align:center;font-size:0.9rem">
-  Kollam, Kerala&nbsp;·&nbsp;<a href="https://sahalm.page" style="color:#2563eb;text-decoration:underline">sahalm.page</a>&nbsp;·&nbsp;+91 8848307694&nbsp;·&nbsp;sahalmsachu@gmail.com<br/>
-  <a href="https://linkedin.com/in/sahal054" style="color:#2563eb;text-decoration:underline">linkedin.com/in/sahal054</a>
+<p style="margin:0 0 18px;text-align:center;font-size:0.9rem">
+  Bengaluru, Karnataka&nbsp;·&nbsp;+91 8848307694&nbsp;·&nbsp;sahalmsachu@gmail.com<br/>
+  <a href="https://sahalm.page" style="color:#2563eb;text-decoration:underline">sahalm.page</a>&nbsp;·&nbsp;<a href="https://linkedin.com/in/sahal054" style="color:#2563eb;text-decoration:underline">linkedin.com/in/sahal054</a>
 </p>
-<hr style="margin:14px 0;border:none;border-top:2px solid currentColor;opacity:.2"/>
 
-<h2 style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:20px 0 6px">Education</h2>
-<p style="margin:0"><strong>TKM COLLEGE OF ENGINEERING</strong> <span style="float:right;opacity:.75;font-size:.9em">Nov 2021 – April 2025</span></p>
-<p style="margin:0"><em>Bachelor of Technology in Computer Science and Engineering</em> <span style="float:right;opacity:.75;font-size:.9em">Kollam, Kerala</span></p>
-<p style="margin:4px 0 12px;font-size:0.9rem"><strong>Relevant Coursework:</strong> DBMS, Software Engineering, Operating Systems, Algorithms, Artificial Intelligence, Data Structures</p>
+<h2 style="font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 8px;padding-bottom:3px;border-bottom:1px solid rgba(128,128,128,.55)">Experience</h2>
 
-<h2 style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:20px 0 6px">Work Experience</h2>
-
-<p style="margin:0"><strong>TATA CONSULTANCY SERVICES (TCS)</strong> <span style="float:right;opacity:.75;font-size:.9em">August 2026 – Present</span></p>
-<p style="margin:0"><em>Assistant System Engineer</em> <span style="float:right;opacity:.75;font-size:.9em">Bangalore, Karnataka</span></p>
+<p style="margin:0"><strong>Tata Consultancy Services (TCS)</strong> <span style="float:right;opacity:.75;font-size:.9em">Bengaluru, Karnataka</span></p>
+<p style="margin:2px 0 0"><em>Python Developer</em> <span style="float:right;opacity:.75;font-size:.9em">Dec 2026 – Present</span></p>
+<ul style="margin:6px 0 10px 20px;padding:0;line-height:1.6;font-size:0.9rem">
+  <li>Mapped to the Aviva account as a Python developer on the HX pricing engines.</li>
+</ul>
+<p style="margin:0"><em>Assistant System Engineer</em> <span style="float:right;opacity:.75;font-size:.9em">Aug 2026 – Nov 2026</span></p>
 <ul style="margin:6px 0 16px 20px;padding:0;line-height:1.6;font-size:0.9rem">
-  <li>Undergoing technical training in Java, SQL, SAP Cloud Platform Integration (SAP CPI), and SAP Fiori, covering programming, relational databases, enterprise integration, and application development.</li>
+  <li>Selected into TCS's Java and enterprise integration track, building technical foundations in Java, SQL, SAP Cloud Platform Integration (SAP CPI), and SAP Fiori.</li>
+  <li>Training covered programming, relational database design, enterprise integration, and application development.</li>
 </ul>
 
-<p style="margin:0"><strong>CARESTACK (Product Sass)</strong> <span style="float:right;opacity:.75;font-size:.9em">November 2025 – July 2026</span></p>
-<p style="margin:0"><em>Analyst 1 - Product Operations</em> <span style="float:right;opacity:.75;font-size:.9em">Thiruvananthapuram, Kerala</span></p>
+<p style="margin:0"><strong>CareStack (SaaS)</strong> <span style="float:right;opacity:.75;font-size:.9em">Thiruvananthapuram, Kerala</span></p>
+<p style="margin:2px 0 0"><em>Product Analyst 1</em> <span style="float:right;opacity:.75;font-size:.9em">Nov 2025 – Jun 2026</span></p>
 <ul style="margin:6px 0 16px 20px;padding:0;line-height:1.6;font-size:0.9rem">
-  <li>Developed two C#/.NET migration tools using the Lead Tools library in Microsoft Visual Studio to convert proprietary dental formats (.tig, auto) to PNG through byte-level processing and validation, preserving 100% data integrity.</li>
-  <li>Designed SQL workflows for validating, mapping, and cleansing patient records during onboarding for 30+ enterprise clients, supporting reliable data access, data integrity, and secure handling of records within the proprietary PMS.</li>
+  <li>Built two C#/.NET migration tools in Microsoft Visual Studio with the LeadTools library, developed in a shared Git repository with the team, converting proprietary dental formats (.tig, .auto) to PNG through byte-level processing and validation while preserving 100% data integrity.</li>
+  <li>Designed SQL workflows to validate, map, and cleanse patient records during onboarding for 30+ enterprise clients, supporting reliable data access and secure handling of records in the proprietary PMS.</li>
 </ul>
 
-<p style="margin:0"><strong>TATA ELXSI</strong> <span style="float:right;opacity:.75;font-size:.9em">July 2024 – Aug 2024</span></p>
-<p style="margin:0"><em>Corporate Quality Intern</em> <span style="float:right;opacity:.75;font-size:.9em">Thiruvananthapuram, Kerala</span></p>
+<p style="margin:0"><strong>Tata Elxsi</strong> <span style="float:right;opacity:.75;font-size:.9em">Thiruvananthapuram, Kerala</span></p>
+<p style="margin:2px 0 0"><em>Internship Trainee</em> <span style="float:right;opacity:.75;font-size:.9em">Jul 2024 – Aug 2024</span></p>
 <ul style="margin:6px 0 16px 20px;padding:0;line-height:1.6;font-size:0.9rem">
-  <li>Built a real-time QA dashboard using Microsoft Power Apps to track 15+ SDLC metrics across 50+ developers, improving visibility into development progress and software quality.</li>
+  <li>Built a real-time QA dashboard in Microsoft Power Apps tracking 15+ SDLC metrics across 50+ developers, improving visibility into development progress and software quality.</li>
 </ul>
 
-<p style="margin:0"><strong>GENPRO RESEARCH (Acquired clinical research technology firm)</strong> <span style="float:right;opacity:.75;font-size:.9em">May 2023 – Aug 2023</span></p>
-<p style="margin:0"><em>Backend Developer Intern</em> <span style="float:right;opacity:.75;font-size:.9em">Thiruvananthapuram, Kerala</span></p>
+<p style="margin:0"><strong>Genpro Research (acquired clinical research technology firm)</strong> <span style="float:right;opacity:.75;font-size:.9em">Thiruvananthapuram, Kerala</span></p>
+<p style="margin:2px 0 0"><em>Web Developer</em> <span style="float:right;opacity:.75;font-size:.9em">May 2023 – Aug 2023</span></p>
 <ul style="margin:6px 0 16px 20px;padding:0;line-height:1.6;font-size:0.9rem">
-  <li>Engineered envstore, a Python/FastAPI backend application with REST API endpoints, packaged with Docker and deployed on Linux to streamline environment management and reduce setup cycles.</li>
+  <li>Engineered envstore, a Python/FastAPI backend with REST API endpoints, developed in a shared Git repository with the team; packaged it with Docker and deployed it on Linux to reduce environment setup cycles.</li>
 </ul>
 
-<h2 style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:20px 0 6px">Projects</h2>
+<h2 style="font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:20px 0 8px;padding-bottom:3px;border-bottom:1px solid rgba(128,128,128,.55)">Projects</h2>
 
-<p style="margin:0"><strong>TRAVELLING SALESMAN</strong> <span style="float:right;opacity:.75;font-size:.9em"><a href="https://github.com/Sahal054/Travel" style="color:#2563eb;text-decoration:underline">github.com/Sahal054/Travel app</a></span></p>
+<p style="margin:0"><strong>Travelling Salesman</strong> <span style="float:right;opacity:.75;font-size:.9em"><a href="https://github.com/Sahal054/Travel_app" style="color:#2563eb;text-decoration:underline">github.com/Sahal054/Travel_app</a></span></p>
 <ul style="margin:6px 0 16px 20px;padding:0;line-height:1.6;font-size:0.9rem">
-  <li>Built a Python/FastAPI web application integrating PostgreSQL, Docker, and the Gemini API to identify locations from video and social media content, combining backend processing with relational database access.</li>
+  <li>Built a FastAPI service that ingests Instagram Reels with yt-dlp and uses Gemini multimodal extraction to pull candidate locations from the video, verifying each against the Google Places API.</li>
+  <li>Stored verified places in PostGIS with a GIST index and served scenic route queries using spatial SQL and hash-based route caching, with a Next.js frontend and Docker packaging.</li>
 </ul>
 
-<p style="margin:0"><strong>WAHN DESIGN</strong> <span style="float:right;opacity:.75;font-size:.9em">Freelancing</span></p>
+<p style="margin:0"><strong>Restaurant Booking System</strong> <span style="float:right;opacity:.75;font-size:.9em"><a href="https://github.com/Sahal054/Little-lemon-capstone-project" style="color:#2563eb;text-decoration:underline">github.com/Sahal054/Little-lemon-capstone-project</a></span></p>
 <ul style="margin:6px 0 16px 20px;padding:0;line-height:1.6;font-size:0.9rem">
-  <li>Managed the full software development life cycle (SDLC) for six responsive web applications across four international and two domestic clients, delivering end-to-end implementations and generating 100,000+ in revenue.</li>
+  <li>Built a Python/Django and SQL booking application supporting concurrent users, with response times under 200 ms and 98.5% automated test coverage.</li>
 </ul>
 
-<p style="margin:0"><strong>RESTAURANT BOOKING SYSTEM</strong> <span style="float:right;opacity:.75;font-size:.9em"><a href="https://github.com/Sahal054/Little-lemon-capstone-project" style="color:#2563eb;text-decoration:underline">github.com/Sahal054/Little-lemon-capstone-project</a></span></p>
+<p style="margin:0"><strong>Wahn Design</strong> <span style="float:right;opacity:.75;font-size:.9em"><em>Freelance</em></span></p>
 <ul style="margin:6px 0 12px 20px;padding:0;line-height:1.6;font-size:0.9rem">
-  <li>Built a Python/Django and SQL restaurant-booking application to support concurrent users, achieving response times under 200 ms and 98.5% automated test coverage.</li>
+  <li>Delivered six responsive web applications for four international and two domestic clients, running the full software development life cycle end to end and generating INR 100,000+ in revenue.</li>
 </ul>
 
-<h2 style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:20px 0 6px">Certifications</h2>
-<p style="margin:0 0 12px;line-height:1.6;font-size:0.9rem">AWS Certified Developer - Associate, Anthropic Claude Certified Developer - Foundations, Meta Back-End Developer, SAP Certified - Integration Developer, CompTIA Learning Linux Command Line</p>
+<h2 style="font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:20px 0 8px;padding-bottom:3px;border-bottom:1px solid rgba(128,128,128,.55)">Certifications</h2>
+<ul style="margin:6px 0 12px 20px;padding:0;line-height:1.6;font-size:0.9rem">
+  <li>AWS Certified Developer - Associate; SAP Certified - Integration Developer; Meta Back-End Developer</li>
+  <li>Anthropic Claude Certified Developer - Foundations; CompTIA Learning: Linux Command Line</li>
+</ul>
 
-<h2 style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:20px 0 6px">Technical Skills</h2>
+<h2 style="font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:20px 0 8px;padding-bottom:3px;border-bottom:1px solid rgba(128,128,128,.55)">Technical Skills</h2>
 <ul style="margin:6px 0 12px 20px;padding:0;line-height:1.6;font-size:0.9rem">
   <li><strong>Programming Languages:</strong> Python, C#, Java, JavaScript, TypeScript, SQL</li>
-  <li><strong>Backend & API Development:</strong> .NET, FastAPI, Django, REST API Development, Backend Development</li>
-  <li><strong>Frontend & Full-Stack Development:</strong> React.js (React), Next.js, HTML5, CSS3, Tailwind CSS</li>
+  <li><strong>Backend &amp; API:</strong> .NET, FastAPI, Django, REST API Development</li>
   <li><strong>Databases:</strong> PostgreSQL, MySQL, Relational Databases</li>
-  <li><strong>Cloud & DevOps:</strong> AWS, Docker, Linux, Git, GitHub, CI/CD</li>
+  <li><strong>Frontend &amp; Full-Stack:</strong> React.js, Next.js, HTML5, CSS3, Tailwind CSS</li>
+  <li><strong>Cloud &amp; DevOps:</strong> AWS, Docker, Linux, Git, GitHub, CI/CD</li>
   <li><strong>Enterprise Integration:</strong> SAP Cloud Platform Integration (SAP CPI), SAP Fiori, API Management</li>
-  <li><strong>AI & Generative AI:</strong> LLMs, RAG, Vector Embeddings, Gemini API, LLM Integration</li>
-  <li><strong>Developer Tools:</strong> Microsoft Visual Studio, Claude, ChatGPT, Gemini, GitHub Copilot, Cursor</li>
+  <li><strong>AI &amp; Generative AI:</strong> LLMs, RAG, Vector Embeddings, Gemini API, LLM Integration</li>
+  <li><strong>Developer Tools:</strong> Microsoft Visual Studio, GitHub Copilot, Cursor, Claude, ChatGPT, Gemini</li>
 </ul>
 
-<h2 style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:20px 0 6px">Additional</h2>
+<h2 style="font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:20px 0 8px;padding-bottom:3px;border-bottom:1px solid rgba(128,128,128,.55)">Education</h2>
+<p style="margin:0"><strong>TKM College of Engineering</strong> <span style="float:right;opacity:.75;font-size:.9em">Kollam, Kerala</span></p>
+<p style="margin:2px 0 0"><em>B.Tech in Computer Science and Engineering</em> <span style="float:right;opacity:.75;font-size:.9em">Nov 2021 – Apr 2025</span></p>
 <ul style="margin:6px 0 12px 20px;padding:0;line-height:1.6;font-size:0.9rem">
-  <li><strong>Leadership:</strong> Founder & President, Fashion Club TKMCE (60,000 sponsorships; 3+ major events) | Coordinator, IEDC TKMCE (3 national-level hackathons, 1,000+ registrations; 1,00,000+ corporate funding)</li>
+  <li><strong>Relevant Coursework:</strong> Data Structures, Algorithms, Operating Systems, DBMS, Software Engineering, Artificial Intelligence</li>
+</ul>
+
+<h2 style="font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:20px 0 8px;padding-bottom:3px;border-bottom:1px solid rgba(128,128,128,.55)">Leadership</h2>
+<ul style="margin:6px 0 12px 20px;padding:0;line-height:1.6;font-size:0.9rem">
+  <li><strong>Founder &amp; President, Fashion Club TKMCE:</strong> raised INR 60,000 by writing to sponsors and partners, and ran 3+ major events.</li>
+  <li><strong>Coordinator, IEDC TKMCE:</strong> wrote to sponsors and participant teams while organizing 3 national-level hackathons with 1,000+ registrations and INR 100,000+ in corporate funding.</li>
 </ul>`
 
 const MIN_W = 480
@@ -115,15 +126,15 @@ export default function DocumentWindow() {
         return () => window.removeEventListener('resize', check)
     }, [])
 
-    // Load saved content or fall back to default template
-    // Reset the flag when the window closes so it reloads fresh from storage next time
+    // Load the published resume with its original rich-text formatting.
+    // Reopening restores it after any edits made in the browser.
     useEffect(() => {
         if (!isDocOpen) {
             initializedRef.current = false
             return
         }
         if (editorRef.current && !initializedRef.current) {
-            editorRef.current.innerHTML = DEFAULT_CONTENT //  use editorRef.current.innerHTML = saved || DEFAULT_CONTENT  to load the changes made to resume
+            editorRef.current.innerHTML = DEFAULT_CONTENT
             initializedRef.current = true
         }
     }, [isDocOpen])
@@ -344,6 +355,15 @@ export default function DocumentWindow() {
                             <option value="5">18pt</option>
                             <option value="6">24pt</option>
                         </select>
+
+                        <a
+                            href="/resume.pdf"
+                            download="Sahal-M-Resume.pdf"
+                            className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-black px-3 py-1.5 text-xs font-semibold text-white hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:bg-white dark:text-black"
+                        >
+                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                            Download resume
+                        </a>
                     </div>
 
                     {/* ── Editor content ── */}

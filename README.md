@@ -359,6 +359,17 @@ npm run start
 
 Before deploying, configure:
 
+### Resume PDF
+
+Edit `DEFAULT_CONTENT` in `components/DocumentWindow/index.tsx` to update the
+text and formatting displayed in the resume window. It is an HTML template with
+the centered heading, compact sections, and right-aligned dates and locations.
+
+The **Resume** desktop icon opens the resume window. Its **Download resume**
+button downloads the original file at `public/resume.pdf` as `Sahal-M-Resume.pdf`.
+Replace `public/resume.pdf` when publishing a new PDF. Builds never change this
+file, and edits in the browser or `DEFAULT_CONTENT` do not change the downloadable PDF.
+
 ### Contact API
 
 Set the Discord webhook through an environment variable rather than committing it to the repository.

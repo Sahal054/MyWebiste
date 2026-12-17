@@ -14,27 +14,27 @@ interface DraggableDesktopIconProps {
 export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTrash, onDropOnFolder }: DraggableDesktopIconProps) {
     const iconRef = useRef<HTMLDivElement>(null)
     const previousSlotPositionRef = useRef<{ left: number; top: number } | null>(null)
-    const { setIsHoveringTrash,wallpaper } = useApp();
+    const { setIsHoveringTrash, wallpaper, darkMode } = useApp();
     const isHoveringRef = useRef(false); // Tracks state without forcing re-renders
     const didDragRef = useRef(false)
-    const lastTapRef = useRef(0)
+    const pointerTypeRef = useRef('mouse')
+    const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const [showHint, setShowHint] = useState(false)
+    const dismissHint = () => {
+        if (hintTimerRef.current !== null) clearTimeout(hintTimerRef.current)
+        hintTimerRef.current = null
+        setShowHint(false)
+    }
+
+    useEffect(() => () => {
+        if (hintTimerRef.current !== null) clearTimeout(hintTimerRef.current)
+    }, [])
     const controls = useAnimationControls()
     const x = useMotionValue(0)
     const y = useMotionValue(0)
     const DEFAULT_WALLPAPER = 'https://res.cloudinary.com/dyyfvzis2/image/upload/v1784807608/BgImageLight_xrzkez.png';
     const isCustomTheme = wallpaper !== null && wallpaper !== DEFAULT_WALLPAPER;
-    const isPdf = app.label.toLowerCase().endsWith('.pdf')
     const isFolder = app.isFolder === true
-    const handleMobileDoubleTap = (event: React.PointerEvent<HTMLDivElement>) => {
-        event.preventDefault()
-        const now = Date.now()
-        if (now - lastTapRef.current < 450) {
-            lastTapRef.current = 0
-            app.onClick?.()
-            return
-        }
-        lastTapRef.current = now
-    }
 
 
     const getDraggedRect = (event: unknown): DOMRect | null => {
@@ -251,7 +251,11 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
             didDragRef.current = false
             return
         }
-        app.onClick?.()
+        if (pointerTypeRef.current === 'touch') {
+            app.onClick?.()
+        } else {
+            event.currentTarget.focus()
+        }
     }
 
 
@@ -267,20 +271,45 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
             dragMomentum={false}
             animate={controls}
             style={{ x, y }}
-            onPointerDown={() => { didDragRef.current = false }}
+            onPointerEnter={event => {
+                if (event.pointerType !== 'mouse' || event.buttons !== 0 || isMobile) return
+                dismissHint()
+                hintTimerRef.current = setTimeout(() => {
+                    hintTimerRef.current = null
+                    setShowHint(true)
+                }, 1000)
+            }}
+            onPointerLeave={dismissHint}
+            onPointerDown={event => {
+                dismissHint()
+                didDragRef.current = false
+                pointerTypeRef.current = event.pointerType
+            }}
             onDragStart={() => { didDragRef.current = true }}
             onDrag={handleDrag}       //    Track drag in real time
             onDragEnd={handleDragEnd}
-            onClick={!isMobile && isPdf && !isFolder ? handleClick : undefined}
-            onDoubleClick={!isMobile && (isFolder || !isPdf) ? app.onClick : undefined}
-            onPointerUp={isMobile ? handleMobileDoubleTap : undefined}
+            onClick={handleClick}
+            onDoubleClick={() => {
+                if (!didDragRef.current && pointerTypeRef.current !== 'touch') app.onClick?.()
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label={`Open ${app.label}`}
+            onBlur={dismissHint}
+            onKeyDown={event => {
+                dismissHint()
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    app.onClick?.()
+                }
+            }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             whileDrag={{ zIndex: 50, scale: 1.05 }}
             // className={`flex flex-col items-center justify-center w-24 h-24 gap-2 cursor-pointer group active:cursor-grabbing transition-colors absolute z-10 ${isPlainImageIcon ? 'hover:bg-transparent' : 'hover:bg-black/5 rounded-lg'}`}
                     // className={`flex flex-col items-center justify-center w-24 h-24 gap-2 cursor-pointer group active:cursor-grabbing transition-colors absolute z-10 hover:bg-black/4 rounded-lg`}
 
-            className={`flex flex-col items-center justify-center w-24 h-24 gap-2 cursor-pointer group active:cursor-grabbing transition-colors absolute z-10 hover:bg-black/4 rounded-lg`}
+            className={`flex flex-col items-center justify-center w-24 h-24 gap-2 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${darkMode ? 'focus:bg-blue-900/50' : 'focus:bg-blue-100/60'} cursor-pointer group active:cursor-grabbing transition-colors absolute z-10 hover:bg-black/4 rounded-lg`}
         >
             {/* <div className={`flex items-center justify-center overflow-hidden ${isPlainImageIcon ? 'w-12 h-12 bg-transparent border-0 shadow-none rounded-none' : 'w-14 h-14 bg-white border-2 border-primary shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rounded-xl group-hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-shadow'}`}></div> */}
             <div className={`flex items-center justify-center overflow-hidden 'w-12 h-12 bg-transparent border-0 shadow-none rounded-none group-hover:shadow-[0.5px_0.5px_0.5px_0.5px_rgba(0,0,0,1)] transition-shadow'}`}>
@@ -300,6 +329,14 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
             >
                 {app.label}
             </span>
+            {!isMobile && (
+                <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute top-full left-1/2 -translate-x-1/2 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-normal select-none transition-opacity duration-150 ${showHint ? 'opacity-75' : 'opacity-0'} ${darkMode ? 'bg-[#252837]/80 text-gray-200' : 'bg-[#fffaf0]/80 text-gray-700'}`}
+                >
+                    Double-click to open
+                </span>
+            )}
         </motion.div>
     )
 }

@@ -11,6 +11,8 @@ import { Check } from 'lucide-react'
 import { storeMediaFile } from './mediaStorage'
 import { CERTIFICATIONS_FOLDER_ID, CERTIFICATIONS_FOLDER_NAME } from '../../lib/certifications'
 
+const MOBILE_WARNING_SESSION_KEY = 'desktop-mobile-warning-shown'
+
 // ── Wallpaper presets ─────────────────────────────────────────────────────────
 type GardenConfig = {
     lightTexture: string
@@ -192,23 +194,40 @@ export default function Desktop() {
     }
 
     const [showMobileWarning, setShowMobileWarning] = useState(false)
+    const hasShownMobileWarningRef = useRef(false)
 
     useEffect(() => {
-        const checkMobile = () => {
-            // Standard mobile breakpoint is 768px
-            if (window.innerWidth < 640) {
-                setShowMobileWarning(true)
-            } else {
-                setShowMobileWarning(false)
+        try {
+            if (window.sessionStorage.getItem(MOBILE_WARNING_SESSION_KEY) === 'true') {
+                hasShownMobileWarningRef.current = true
             }
+        } catch {
+            // Keep the in-memory guard when browser storage is unavailable.
         }
-        
-        // Check immediately on mount
-        checkMobile() 
-        
-        // Listen for window resizing
-        window.addEventListener('resize', checkMobile)
-        return () => window.removeEventListener('resize', checkMobile)
+
+        const mobileViewport = window.matchMedia('(width < 640px)')
+        const checkMobile = () => {
+            if (!mobileViewport.matches) {
+                setShowMobileWarning(false)
+                return
+            }
+            if (hasShownMobileWarningRef.current) return
+
+            // Record the first display so dismissal, remounts, and rotation cannot reopen it.
+            hasShownMobileWarningRef.current = true
+            try {
+                window.sessionStorage.setItem(MOBILE_WARNING_SESSION_KEY, 'true')
+            } catch {
+                // The ref still prevents repeat displays during this mount.
+            }
+            setShowMobileWarning(true)
+        }
+
+        checkMobile()
+
+        // Width breakpoint changes ignore address-bar and keyboard height changes.
+        mobileViewport.addEventListener('change', checkMobile)
+        return () => mobileViewport.removeEventListener('change', checkMobile)
     }, [])
 
     const handleDeviceMediaPick = async (file: File) => {

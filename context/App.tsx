@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useSyncExternalStore } from 'react'
 import { deleteMediaFile, clearMediaFiles } from '../components/Desktop/mediaStorage'
 import { CERTIFICATION_RECORDS } from '../lib/certifications'
 
@@ -376,47 +376,19 @@ const ABOUT_CONTENT = `
 `
 
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
-    const [isNotificationsOpen, setNotificationsOpen] = useState(false)
-    const [darkMode, setDarkMode] = useState(false)
-    const [wallpaper, setWallpaperState] = useState<string | null>(null)
-    const [isDocOpen, setDocOpen] = useState(false)
-    const [isDocMinimized, setDocMinimized] = useState(false)
-    const [isNewDocOpen, setNewDocOpen] = useState(false)
-    const [isNewDocMinimized, setNewDocMinimized] = useState(false)
-    const [openSavedDocId, setOpenSavedDocId] = useState<string | null>(null)
-    const [savedDocs, setSavedDocs] = useState<SavedDoc[]>([])
-    const [isProjectsOpen, setProjectsOpen] = useState(false)
-    const [isProjectsMinimized, setProjectsMinimized] = useState(false)
-    const [isContactOpen, setContactOpen] = useState(false)
-    const [isTrashOpen, setTrashOpen] = useState(false)
-    const [isTrashMinimized, setTrashMinimized] = useState(false)
-    const [isHoveringTrash, setIsHoveringTrash] = useState(false)
-    const [projectFolderItems, setProjectFolderItems] = useState<string[]>([])
-    const [userFolders, setUserFolders] = useState<UserFolder[]>([])
-    const [certificationDocs, setCertificationDocs] = useState<SavedDoc[]>(
-        CERTIFICATION_RECORDS.map(record => ({
-            id: record.id,
-            filename: record.filename,
-            content: record.url,
-            createdAt: record.createdAt,
-        }))
-    )
-    const [isFolderWindowOpen, setFolderWindowOpen] = useState(false)
-    const [isFolderWindowMinimized, setFolderWindowMinimized] = useState(false)
-    const [activeFolderWindowId, setActiveFolderWindowId] = useState<string | null>(null)
-    const [isMediaWindowOpen, setMediaWindowOpen] = useState(false)
-    const [isMediaWindowMinimized, setMediaWindowMinimized] = useState(false)
-    const [activeMediaDocId, setActiveMediaDocId] = useState<string | null>(null)
-    const [pdfWindows, setPdfWindows] = useState<PdfWindowState[]>([])
-    const [isContactMinimized, setContactMinimized] = useState(false);
-
-
-    useEffect(() => {
+function readInitialDesktopState() {
+    const state = {
+        darkMode: false,
+        wallpaper: SANDY_CREAM_URL as string | null,
+        savedDocs: [] as SavedDoc[],
+        projectFolderItems: [] as string[],
+        userFolders: [] as UserFolder[],
+    }
+    try {
         const savedDark = localStorage.getItem('darkMode') === 'true'
         const savedWallpaper = localStorage.getItem('wallpaper')
-        setDarkMode(savedDark)
-        setWallpaperState(savedWallpaper ?? SANDY_CREAM_URL)
+        state.darkMode = savedDark
+        state.wallpaper = savedWallpaper ?? SANDY_CREAM_URL
         try {
             const raw = localStorage.getItem(DOCS_KEY)
             if (raw) {
@@ -445,10 +417,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                             ? { ...doc, content: ABOUT_CONTENT }
                             : doc)
                         : parsedDocs
-                setSavedDocs(docs)
-                localStorage.setItem(DOCS_KEY, JSON.stringify(docs))
-                localStorage.setItem(ABOUT_CONTENT_VERSION_KEY, ABOUT_CONTENT_VERSION)
-                localStorage.setItem(ABOUT_CONTENT_BASELINE_KEY, ABOUT_CONTENT)
+                state.savedDocs = docs
             } else {
                 // New visitors start with a small set of portfolio documents.
                 const homeDoc: SavedDoc = {
@@ -477,17 +446,75 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 }
 
                 const initialDocs = [imgDoc, movDoc, aboutDoc, homeDoc]
-                setSavedDocs(initialDocs)
-                localStorage.setItem(DOCS_KEY, JSON.stringify(initialDocs))
-                localStorage.setItem(ABOUT_CONTENT_VERSION_KEY, ABOUT_CONTENT_VERSION)
-                localStorage.setItem(ABOUT_CONTENT_BASELINE_KEY, ABOUT_CONTENT)
+                state.savedDocs = initialDocs
             }
 
             const pf = localStorage.getItem('project-folder')
-            if (pf) setProjectFolderItems(JSON.parse(pf))
+            if (pf) state.projectFolderItems = JSON.parse(pf)
             const uf = localStorage.getItem(FOLDERS_KEY)
-            if (uf) setUserFolders(JSON.parse(uf))
+            if (uf) state.userFolders = JSON.parse(uf)
         } catch {}  
+    } catch {}
+    return state
+}
+
+const subscribeToHydration = () => () => {}
+const clientSnapshot = () => true
+const serverSnapshot = () => false
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+    // Browser storage is available before the desktop's state is initialized.
+    const hydrated = useSyncExternalStore(subscribeToHydration, clientSnapshot, serverSnapshot)
+    return hydrated ? <InitializedAppProvider>{children}</InitializedAppProvider> : null
+}
+
+function InitializedAppProvider({ children }: { children: React.ReactNode }) {
+    const [initialState] = useState(readInitialDesktopState)
+    const [isNotificationsOpen, setNotificationsOpen] = useState(false)
+    const [darkMode, setDarkMode] = useState(initialState.darkMode)
+    const [wallpaper, setWallpaperState] = useState<string | null>(initialState.wallpaper)
+    const [isDocOpen, setDocOpen] = useState(false)
+    const [isDocMinimized, setDocMinimized] = useState(false)
+    const [isNewDocOpen, setNewDocOpen] = useState(false)
+    const [isNewDocMinimized, setNewDocMinimized] = useState(false)
+    const [openSavedDocId, setOpenSavedDocId] = useState<string | null>(null)
+    const [savedDocs, setSavedDocs] = useState<SavedDoc[]>(initialState.savedDocs)
+    const [isProjectsOpen, setProjectsOpen] = useState(false)
+    const [isProjectsMinimized, setProjectsMinimized] = useState(false)
+    const [isContactOpen, setContactOpen] = useState(false)
+    const [isTrashOpen, setTrashOpen] = useState(false)
+    const [isTrashMinimized, setTrashMinimized] = useState(false)
+    const [isHoveringTrash, setIsHoveringTrash] = useState(false)
+    const [projectFolderItems, setProjectFolderItems] = useState<string[]>(initialState.projectFolderItems)
+    const [userFolders, setUserFolders] = useState<UserFolder[]>(initialState.userFolders)
+    const [certificationDocs, setCertificationDocs] = useState<SavedDoc[]>(
+        CERTIFICATION_RECORDS.map(record => ({
+            id: record.id,
+            filename: record.filename,
+            content: record.url,
+            createdAt: record.createdAt,
+        }))
+    )
+    const [isFolderWindowOpen, setFolderWindowOpen] = useState(false)
+    const [isFolderWindowMinimized, setFolderWindowMinimized] = useState(false)
+    const [activeFolderWindowId, setActiveFolderWindowId] = useState<string | null>(null)
+    const [isMediaWindowOpen, setMediaWindowOpen] = useState(false)
+    const [isMediaWindowMinimized, setMediaWindowMinimized] = useState(false)
+    const [activeMediaDocId, setActiveMediaDocId] = useState<string | null>(null)
+    const [pdfWindows, setPdfWindows] = useState<PdfWindowState[]>([])
+    const [isContactMinimized, setContactMinimized] = useState(false);
+
+
+    useEffect(() => {
+        // Persist migrations after initialization, without triggering more state updates.
+        try {
+            localStorage.setItem(DOCS_KEY, JSON.stringify(initialState.savedDocs))
+            localStorage.setItem(ABOUT_CONTENT_VERSION_KEY, ABOUT_CONTENT_VERSION)
+            localStorage.setItem(ABOUT_CONTENT_BASELINE_KEY, ABOUT_CONTENT)
+        } catch {}
+    }, [initialState])
+
+    useEffect(() => {
         void fetch('/api/certifications')
             .then(res => res.ok ? res.json() : null)
             .then(data => {
