@@ -376,86 +376,100 @@ const ABOUT_CONTENT = `
 `
 
 
-function readInitialDesktopState() {
-    const state = {
+function createEmptyDesktopState() {
+    return {
         darkMode: false,
         wallpaper: SANDY_CREAM_URL as string | null,
         savedDocs: [] as SavedDoc[],
         projectFolderItems: [] as string[],
         userFolders: [] as UserFolder[],
+<<<<<<< HEAD
         initializationSucceeded: false,
+=======
+        initialized: false,
+>>>>>>> 0f8ac99 (Address PR review feedback)
     }
+}
+
+function readInitialDesktopState() {
+    const state = createEmptyDesktopState()
     try {
         const savedDark = localStorage.getItem('darkMode') === 'true'
         const savedWallpaper = localStorage.getItem('wallpaper')
         state.darkMode = savedDark
         state.wallpaper = savedWallpaper ?? SANDY_CREAM_URL
-        try {
-            const raw = localStorage.getItem(DOCS_KEY)
-            if (raw) {
-                const parsedDocs = JSON.parse(raw) as SavedDoc[]
-                const aboutDocIndex = parsedDocs.findIndex(doc => doc.filename === ABOUT_DOC_FILENAME)
-                const aboutContentVersion = localStorage.getItem(ABOUT_CONTENT_VERSION_KEY)
-                const aboutContentBaseline = localStorage.getItem(ABOUT_CONTENT_BASELINE_KEY)
-                const canUpdateAboutContent = aboutDocIndex !== -1 &&
-                    aboutContentBaseline !== null &&
-                    parsedDocs[aboutDocIndex].content === aboutContentBaseline &&
-                    parsedDocs[aboutDocIndex].content !== ABOUT_CONTENT
-                const shouldUpdateAbout = aboutContentVersion !== ABOUT_CONTENT_VERSION && canUpdateAboutContent
-                const shouldAddMissingAbout = aboutDocIndex === -1 && aboutContentVersion === null
-                const docs = shouldAddMissingAbout
-                    ? [
-                        ...parsedDocs,
-                        {
-                            id: `doc-about-${Date.now()}`,
-                            filename: ABOUT_DOC_FILENAME,
-                            content: ABOUT_CONTENT,
-                            createdAt: Date.now(),
-                        },
-                    ]
-                    : shouldUpdateAbout
-                        ? parsedDocs.map((doc, index) => index === aboutDocIndex
-                            ? { ...doc, content: ABOUT_CONTENT }
-                            : doc)
-                        : parsedDocs
-                state.savedDocs = docs
-            } else {
-                // New visitors start with a small set of portfolio documents.
-                const homeDoc: SavedDoc = {
-                    id: `doc-home-${Date.now()}`,
-                    filename: 'home.mdx',
-                    content: WELCOME_CONTENT,
-                    createdAt: Date.now(),
-                }
-                const movDoc: SavedDoc = {
-                    id: `doc-mov-${Date.now()}`,
-                    filename: 'demo.mov',
-                    content: DEFAULT_MOV_URL,
-                    createdAt: Date.now(),
-                }
-                const imgDoc: SavedDoc = {
-                    id: `doc-img-${Date.now()}`,
-                    filename: 'painting.jpg',
-                    content: DEFAULT_IMG_URL,
-                    createdAt: Date.now(),
-                }
-                const aboutDoc: SavedDoc = {
-                    id: `doc-about-${Date.now()}`,
-                    filename: ABOUT_DOC_FILENAME,
-                    content: ABOUT_CONTENT,
-                    createdAt: Date.now(),
-                }
-
-                const initialDocs = [imgDoc, movDoc, aboutDoc, homeDoc]
-                state.savedDocs = initialDocs
+        const raw = localStorage.getItem(DOCS_KEY)
+        if (raw) {
+            const parsedDocs = JSON.parse(raw) as SavedDoc[]
+            const aboutDocIndex = parsedDocs.findIndex(doc => doc.filename === ABOUT_DOC_FILENAME)
+            const aboutContentVersion = localStorage.getItem(ABOUT_CONTENT_VERSION_KEY)
+            const aboutContentBaseline = localStorage.getItem(ABOUT_CONTENT_BASELINE_KEY)
+            const canUpdateAboutContent = aboutDocIndex !== -1 &&
+                aboutContentBaseline !== null &&
+                parsedDocs[aboutDocIndex].content === aboutContentBaseline &&
+                parsedDocs[aboutDocIndex].content !== ABOUT_CONTENT
+            const shouldUpdateAbout = aboutContentVersion !== ABOUT_CONTENT_VERSION && canUpdateAboutContent
+            const shouldAddMissingAbout = aboutDocIndex === -1 && aboutContentVersion === null
+            const docs = shouldAddMissingAbout
+                ? [
+                    ...parsedDocs,
+                    {
+                        id: `doc-about-${Date.now()}`,
+                        filename: ABOUT_DOC_FILENAME,
+                        content: ABOUT_CONTENT,
+                        createdAt: Date.now(),
+                    },
+                ]
+                : shouldUpdateAbout
+                    ? parsedDocs.map((doc, index) => index === aboutDocIndex
+                        ? { ...doc, content: ABOUT_CONTENT }
+                        : doc)
+                    : parsedDocs
+            state.savedDocs = docs
+        } else {
+            // New visitors start with a small set of portfolio documents.
+            const homeDoc: SavedDoc = {
+                id: `doc-home-${Date.now()}`,
+                filename: 'home.mdx',
+                content: WELCOME_CONTENT,
+                createdAt: Date.now(),
+            }
+            const movDoc: SavedDoc = {
+                id: `doc-mov-${Date.now()}`,
+                filename: 'demo.mov',
+                content: DEFAULT_MOV_URL,
+                createdAt: Date.now(),
+            }
+            const imgDoc: SavedDoc = {
+                id: `doc-img-${Date.now()}`,
+                filename: 'painting.jpg',
+                content: DEFAULT_IMG_URL,
+                createdAt: Date.now(),
+            }
+            const aboutDoc: SavedDoc = {
+                id: `doc-about-${Date.now()}`,
+                filename: ABOUT_DOC_FILENAME,
+                content: ABOUT_CONTENT,
+                createdAt: Date.now(),
             }
 
+<<<<<<< HEAD
             const pf = localStorage.getItem('project-folder')
             if (pf) state.projectFolderItems = JSON.parse(pf)
             const uf = localStorage.getItem(FOLDERS_KEY)
             if (uf) state.userFolders = JSON.parse(uf)
             state.initializationSucceeded = true
         } catch {}  
+=======
+            state.savedDocs = [imgDoc, movDoc, aboutDoc, homeDoc]
+        }
+
+        const pf = localStorage.getItem('project-folder')
+        if (pf) state.projectFolderItems = JSON.parse(pf)
+        const uf = localStorage.getItem(FOLDERS_KEY)
+        if (uf) state.userFolders = JSON.parse(uf)
+        state.initialized = true
+>>>>>>> 0f8ac99 (Address PR review feedback)
     } catch {}
     return state
 }
@@ -465,13 +479,27 @@ const clientSnapshot = () => true
 const serverSnapshot = () => false
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-    // Browser storage is available before the desktop's state is initialized.
+    // Keep the server and first client render deterministic; read browser storage after hydration.
     const hydrated = useSyncExternalStore(subscribeToHydration, clientSnapshot, serverSnapshot)
-    return hydrated ? <InitializedAppProvider>{children}</InitializedAppProvider> : null
+    const initialState = hydrated ? readInitialDesktopState() : createEmptyDesktopState()
+    return (
+        <InitializedAppProvider
+            key={hydrated ? 'hydrated' : 'server'}
+            initialState={initialState}
+        >
+            {children}
+        </InitializedAppProvider>
+    )
 }
 
-function InitializedAppProvider({ children }: { children: React.ReactNode }) {
-    const [initialState] = useState(readInitialDesktopState)
+function InitializedAppProvider({
+    children,
+    initialState: desktopState,
+}: {
+    children: React.ReactNode
+    initialState: ReturnType<typeof createEmptyDesktopState>
+}) {
+    const [initialState] = useState(desktopState)
     const [isNotificationsOpen, setNotificationsOpen] = useState(false)
     const [darkMode, setDarkMode] = useState(initialState.darkMode)
     const [wallpaper, setWallpaperState] = useState<string | null>(initialState.wallpaper)
@@ -509,7 +537,11 @@ function InitializedAppProvider({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         // Persist migrations after initialization, without triggering more state updates.
+<<<<<<< HEAD
         if (!initialState.initializationSucceeded) return
+=======
+        if (!initialState.initialized) return
+>>>>>>> 0f8ac99 (Address PR review feedback)
         try {
             localStorage.setItem(DOCS_KEY, JSON.stringify(initialState.savedDocs))
             localStorage.setItem(ABOUT_CONTENT_VERSION_KEY, ABOUT_CONTENT_VERSION)
@@ -533,11 +565,12 @@ function InitializedAppProvider({ children }: { children: React.ReactNode }) {
     }, [])
 
     useEffect(() => {
+        if (!initialState.initialized) return
         const html = document.documentElement
         if (darkMode) html.classList.add('dark')
         else html.classList.remove('dark')
         localStorage.setItem('darkMode', String(darkMode))
-    }, [darkMode])
+    }, [darkMode, initialState.initialized])
 
     const toggleDarkMode = () => setDarkMode(prev => !prev)
 
