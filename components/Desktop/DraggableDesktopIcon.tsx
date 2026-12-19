@@ -251,7 +251,7 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
             didDragRef.current = false
             return
         }
-        if (pointerTypeRef.current === 'touch') {
+        if (pointerTypeRef.current === 'touch' || event.detail === 0) {
             app.onClick?.()
         } else {
             event.currentTarget.focus()

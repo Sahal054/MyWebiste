@@ -136,7 +136,7 @@ export default function Desktop() {
     const constraintsRef = useRef<HTMLDivElement>(null)
     const mediaInputRef = useRef<HTMLInputElement>(null)
     const {
-        setNotificationsOpen, wallpaper, setWallpaper,
+        isHydrated, setNotificationsOpen, wallpaper, setWallpaper,
         setDocOpen,
         setNewDocOpen, setNewDocMinimized, setOpenSavedDocId,
         savedDocs, moveToTrash, addSavedDoc, addMediaDoc,
@@ -197,6 +197,8 @@ export default function Desktop() {
     const hasShownMobileWarningRef = useRef(false)
 
     useEffect(() => {
+        if (!isHydrated) return
+
         try {
             if (window.sessionStorage.getItem(MOBILE_WARNING_SESSION_KEY) === 'true') {
                 hasShownMobileWarningRef.current = true
@@ -228,7 +230,7 @@ export default function Desktop() {
         // Width breakpoint changes ignore address-bar and keyboard height changes.
         mobileViewport.addEventListener('change', checkMobile)
         return () => mobileViewport.removeEventListener('change', checkMobile)
-    }, [])
+    }, [isHydrated])
 
     const handleDeviceMediaPick = async (file: File) => {
         const { storageKey, mimeType } = await storeMediaFile(file)
