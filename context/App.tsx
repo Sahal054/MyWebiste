@@ -64,12 +64,12 @@ interface AppContextValue {
     setOpenSavedDocId: (id: string | null) => void
     // User-created documents
     savedDocs: SavedDoc[]
-    addSavedDoc: (filename: string, content: string) => SavedDoc
-    addMediaDoc: (filename: string, storageKey: string, mimeType: string) => SavedDoc
+    addSavedDoc: (filename: string, content: string) => SavedDoc | null
+    addMediaDoc: (filename: string, storageKey: string, mimeType: string) => SavedDoc | null
     updateSavedDoc: (id: string, content: string) => void
     // User-created folders
     userFolders: UserFolder[]
-    createFolder: (name: string) => UserFolder
+    createFolder: (name: string) => UserFolder | null
     addDocToFolder: (folderId: string, docId: string) => void
     removeDocFromFolder: (folderId: string, docId: string) => void
     deleteFolder: (folderId: string) => void
@@ -473,6 +473,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         <InitializedAppProvider
             key={hydrated ? 'hydrated' : 'server'}
             initialState={initialState}
+            showStorageFailure={hydrated && !initialState.initialized}
         >
             {children}
         </InitializedAppProvider>
@@ -482,9 +483,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 function InitializedAppProvider({
     children,
     initialState: desktopState,
+    showStorageFailure,
 }: {
     children: React.ReactNode
     initialState: ReturnType<typeof createEmptyDesktopState>
+    showStorageFailure: boolean
 }) {
     const [initialState] = useState(desktopState)
     const [isNotificationsOpen, setNotificationsOpen] = useState(false)
@@ -520,6 +523,7 @@ function InitializedAppProvider({
     const [activeMediaDocId, setActiveMediaDocId] = useState<string | null>(null)
     const [pdfWindows, setPdfWindows] = useState<PdfWindowState[]>([])
     const [isContactMinimized, setContactMinimized] = useState(false);
+    const storageReadOnly = !initialState.initialized
 
 
     useEffect(() => {
@@ -555,15 +559,20 @@ function InitializedAppProvider({
         localStorage.setItem('darkMode', String(darkMode))
     }, [darkMode, initialState.initialized])
 
-    const toggleDarkMode = () => setDarkMode(prev => !prev)
+    const toggleDarkMode = () => {
+        if (storageReadOnly) return
+        setDarkMode(prev => !prev)
+    }
 
     const setWallpaper = (url: string | null) => {
+        if (storageReadOnly) return
         setWallpaperState(url)
         if (url) localStorage.setItem('wallpaper', url)
         else localStorage.removeItem('wallpaper')
     }
 
-    const addSavedDoc = (filename: string, content: string): SavedDoc => {
+    const addSavedDoc = (filename: string, content: string): SavedDoc | null => {
+        if (storageReadOnly) return null
         const doc: SavedDoc = {
             id: `doc-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
             filename: filename.includes('.') ? filename : `${filename}.mdx`,
@@ -578,7 +587,11 @@ function InitializedAppProvider({
         return doc
     }
 
-    const addMediaDoc = (filename: string, storageKey: string, mimeType: string): SavedDoc => {
+    const addMediaDoc = (filename: string, storageKey: string, mimeType: string): SavedDoc | null => {
+        if (storageReadOnly) {
+            void deleteMediaFile(storageKey)
+            return null
+        }
         const doc: SavedDoc = {
             id: `doc-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
             filename,
@@ -596,6 +609,7 @@ function InitializedAppProvider({
     }
 
     const clearAllDocs = () => {
+        if (storageReadOnly) return
         setSavedDocs(prev => {
             prev.forEach(doc => {
                 if (doc.mediaStorageKey) void deleteMediaFile(doc.mediaStorageKey)
@@ -607,6 +621,7 @@ function InitializedAppProvider({
     }
 
     const updateFolderTrashState = (folderId: string, trashed: boolean) => {
+        if (storageReadOnly) return
         setUserFolders(prev => {
             const folder = prev.find(f => f.id === folderId)
             if (!folder) return prev
@@ -623,6 +638,7 @@ function InitializedAppProvider({
     }
 
     const moveToTrash = (id: string) => {
+        if (storageReadOnly) return
         setSavedDocs(prev => {
             const updated = prev.map(d => d.id === id ? { ...d, trashed: true } : d)
             localStorage.setItem(DOCS_KEY, JSON.stringify(updated))
@@ -636,6 +652,7 @@ function InitializedAppProvider({
     }
 
     const restoreDoc = (id: string) => {
+        if (storageReadOnly) return
         setSavedDocs(prev => {
             const updated = prev.map(d => d.id === id ? { ...d, trashed: false } : d)
             localStorage.setItem(DOCS_KEY, JSON.stringify(updated))
@@ -644,6 +661,7 @@ function InitializedAppProvider({
     }
 
     const emptyTrash = () => {
+        if (storageReadOnly) return
         setSavedDocs(prev => {
             const updated = prev.filter(d => !d.trashed)
             localStorage.setItem(DOCS_KEY, JSON.stringify(updated))
@@ -657,6 +675,7 @@ function InitializedAppProvider({
     }
 
     const addToProjectFolder = (id: string) => {
+        if (storageReadOnly) return
         setProjectFolderItems(prev => {
             if (prev.includes(id)) return prev
             const updated = [...prev, id]
@@ -666,6 +685,7 @@ function InitializedAppProvider({
     }
 
     const removeFromProjectFolder = (id: string) => {
+        if (storageReadOnly) return
         setProjectFolderItems(prev => {
             const updated = prev.filter(i => i !== id)
             localStorage.setItem('project-folder', JSON.stringify(updated))
@@ -673,7 +693,8 @@ function InitializedAppProvider({
         })
     }
 
-    const createFolder = (name: string): UserFolder => {
+    const createFolder = (name: string): UserFolder | null => {
+        if (storageReadOnly) return null
         const folder: UserFolder = { id: `folder-${Date.now()}`, name, items: [] }
         setUserFolders(prev => {
             const updated = [...prev, folder]
@@ -684,6 +705,7 @@ function InitializedAppProvider({
     }
 
     const addDocToFolder = (folderId: string, docId: string) => {
+        if (storageReadOnly) return
         setUserFolders(prev => {
             const updated = prev.map(f =>
                 f.id === folderId && !f.items.includes(docId)
@@ -696,6 +718,7 @@ function InitializedAppProvider({
     }
 
     const removeDocFromFolder = (folderId: string, docId: string) => {
+        if (storageReadOnly) return
         setUserFolders(prev => {
             const updated = prev.map(f =>
                 f.id === folderId ? { ...f, items: f.items.filter(i => i !== docId) } : f
@@ -714,6 +737,7 @@ function InitializedAppProvider({
     }
 
     const deleteFolderPermanently = (folderId: string) => {
+        if (storageReadOnly) return
         const folder = userFolders.find(f => f.id === folderId)
         if (!folder) return
 
@@ -731,6 +755,7 @@ function InitializedAppProvider({
     }
 
     const addDocToCertifications = (docId: string) => {
+        if (storageReadOnly) return
         setSavedDocs(prev => {
             const target = prev.find(doc => doc.id === docId)
             if (!target) return prev
@@ -746,6 +771,7 @@ function InitializedAppProvider({
     }
 
     const removeDocFromCertifications = (docId: string) => {
+        if (storageReadOnly) return
         setCertificationDocs(prev => {
             const target = prev.find(doc => doc.id === docId)
             if (!target) return prev
@@ -781,6 +807,7 @@ function InitializedAppProvider({
     }
 
     const deleteDoc = (id: string) => {
+        if (storageReadOnly) return
         setSavedDocs(prev => {
             const target = prev.find(d => d.id === id)
             if (target?.mediaStorageKey) void deleteMediaFile(target.mediaStorageKey)
@@ -790,6 +817,7 @@ function InitializedAppProvider({
         })
     }
     const updateSavedDoc = (id: string, content: string) => {
+        if (storageReadOnly) return
         setSavedDocs(prev => {
             const updated = prev.map(d => d.id === id ? { ...d, content } : d)
             localStorage.setItem(DOCS_KEY, JSON.stringify(updated))
@@ -873,6 +901,14 @@ function InitializedAppProvider({
                 setContactMinimized,
             }}
         >
+            {showStorageFailure && (
+                <div
+                    role="alert"
+                    className="fixed bottom-4 left-1/2 z-[120] -translate-x-1/2 rounded-lg border border-amber-500 bg-amber-50 px-4 py-3 text-sm text-amber-950 shadow-lg dark:bg-amber-950 dark:text-amber-100"
+                >
+                    Saved data could not be loaded. Editing is disabled to protect your files.
+                </div>
+            )}
             {children}
         </AppContext.Provider>
     )
