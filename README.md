@@ -329,13 +329,13 @@ cd MyWebiste
 Install dependencies:
 
 ```bash
-npm install
+pnpm install
 ```
 
 Start the development server:
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open:
@@ -349,8 +349,8 @@ http://localhost:3000
 #  Production Build
 
 ```bash
-npm run build
-npm run start
+pnpm build
+pnpm start
 ```
 
 ---
