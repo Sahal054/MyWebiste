@@ -87,6 +87,7 @@ export default function DocEditorWindow() {
         } else {
             // First save: register a new file on the desktop
             const doc = addSavedDoc(filename, content)
+            if (!doc) return
             setCurrentDocId(doc.id)
             setOpenSavedDocId(doc.id)   // link the window to the new file
         }
