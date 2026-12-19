@@ -13,28 +13,24 @@ import { CERTIFICATIONS_FOLDER_ID, CERTIFICATIONS_FOLDER_NAME } from '../../lib/
 
 const MOBILE_WARNING_SESSION_KEY = 'desktop-mobile-warning-shown'
 
-// ── Wallpaper presets ─────────────────────────────────────────────────────────
-type GardenConfig = {
-    lightTexture: string
-    darkTexture: string
-    illustration: string
-}
+// Keep the saved value stable so existing visitors keep their chosen wallpaper.
+const DEFAULT_GARDEN = 'https://res.cloudinary.com/dyyfvzis2/image/upload/v1784807608/BgImageLight_xrzkez.png'
+const GARDEN_IMAGE = '/wallpapers/garden-600.webp'
+const GARDEN_SRC_SET = [300, 600, 900, 1500]
+    .map(width => `/wallpapers/garden-${width}.webp ${width}w`)
+    .join(', ')
+
 const WALLPAPERS: {
     id: string; name: string; value: string; thumb: string | null;
-    isUrl: boolean; color: string; gardenConfig?: GardenConfig
+    isUrl: boolean; color: string;
 }[] = [
     {
-        id: 'sandy',
+        id: 'garden',
         name: 'Default Garden',
-        value: 'https://res.cloudinary.com/dyyfvzis2/image/upload/v1784807608/BgImageLight_xrzkez.png',
-        thumb: 'https://res.cloudinary.com/dmukukwp6/image/upload/keyboard_garden_bg_light_03a349af5c.png',
-        isUrl: false, // 
+        value: DEFAULT_GARDEN,
+        thumb: null,
+        isUrl: false,
         color: '#f5efe0',
-        gardenConfig: {
-            lightTexture: 'https://res.cloudinary.com/dmukukwp6/image/upload/keyboard_garden_bg_light_03a349af5c.png',
-            darkTexture: 'https://res.cloudinary.com/dmukukwp6/image/upload/keyboard_garden_bg_dark_9ab088797a.png',
-            illustration: 'https://res.cloudinary.com/dyyfvzis2/image/upload/v1784988973/BgImageLight-removebgreal_tipb9u.png',
-        },
     },
     {
         id: 'xp',
@@ -45,7 +41,7 @@ const WALLPAPERS: {
         color: '#1a1c23',
     },
     {
-        id: '95',
+        id: 'vaporwave',
         name: 'Vaporwave',
         value: 'https://res.cloudinary.com/dyyfvzis2/image/upload/v1786571773/wp2660154-windows-95-wallpaper-hd_ufwq12.jpg',
         thumb: 'https://res.cloudinary.com/dyyfvzis2/image/upload/v1786571773/wp2660154-windows-95-wallpaper-hd_ufwq12.jpg',
@@ -55,11 +51,11 @@ const WALLPAPERS: {
 ]
 
 const MEDIA_DEFAULTS: Record<string, string> = {
-    'png': 'https://res.cloudinary.com/dyyfvzis2/image/upload/v1784988973/BgImageLight-removebgreal_tipb9u.png',
-    'jpg': 'https://res.cloudinary.com/dyyfvzis2/image/upload/v1784988973/BgImageLight-removebgreal_tipb9u.png',
-    'jpeg': 'https://res.cloudinary.com/dyyfvzis2/image/upload/v1784988973/BgImageLight-removebgreal_tipb9u.png',
-    'gif': 'https://res.cloudinary.com/dyyfvzis2/image/upload/v1784988973/BgImageLight-removebgreal_tipb9u.png',
-    'webp': 'https://res.cloudinary.com/dyyfvzis2/image/upload/v1784988973/BgImageLight-removebgreal_tipb9u.png',
+    'png': GARDEN_IMAGE,
+    'jpg': GARDEN_IMAGE,
+    'jpeg': GARDEN_IMAGE,
+    'gif': GARDEN_IMAGE,
+    'webp': GARDEN_IMAGE,
     'mov': 'https://res.cloudinary.com/dyyfvzis2/video/upload/v1786568222/vlipsy-talk-show-laughing-hysterically-Uc0JpkND_nyt3va.mp4',
     'mp4': 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
     'avi': 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
@@ -136,7 +132,7 @@ export default function Desktop() {
     const constraintsRef = useRef<HTMLDivElement>(null)
     const mediaInputRef = useRef<HTMLInputElement>(null)
     const {
-        setNotificationsOpen, wallpaper, setWallpaper,
+        isHydrated, setNotificationsOpen, wallpaper, setWallpaper, darkMode,
         setDocOpen,
         setNewDocOpen, setNewDocMinimized, setOpenSavedDocId,
         savedDocs, moveToTrash, addSavedDoc, addMediaDoc,
@@ -197,6 +193,8 @@ export default function Desktop() {
     const hasShownMobileWarningRef = useRef(false)
 
     useEffect(() => {
+        if (!isHydrated) return
+
         try {
             if (window.sessionStorage.getItem(MOBILE_WARNING_SESSION_KEY) === 'true') {
                 hasShownMobileWarningRef.current = true
@@ -228,7 +226,7 @@ export default function Desktop() {
         // Width breakpoint changes ignore address-bar and keyboard height changes.
         mobileViewport.addEventListener('change', checkMobile)
         return () => mobileViewport.removeEventListener('change', checkMobile)
-    }, [])
+    }, [isHydrated])
 
     const handleDeviceMediaPick = async (file: File) => {
         const { storageKey, mimeType } = await storeMediaFile(file)
@@ -312,10 +310,11 @@ export default function Desktop() {
         }
     }, [savedDocs, setOpenSavedDocId, setNewDocMinimized, setNewDocOpen])
 
-    const activeGardenConfig = WALLPAPERS.find(w => w.value === wallpaper)?.gardenConfig ?? null
+    const isDefaultGarden = wallpaper === DEFAULT_GARDEN
+    const wallpaperTheme = WALLPAPERS.find(preset => preset.value === wallpaper)?.id ?? 'neutral'
 
     // Build the background style from the stored wallpaper value
-    const bgStyle: React.CSSProperties = wallpaper && !activeGardenConfig
+    const bgStyle: React.CSSProperties = wallpaper && !isDefaultGarden
         ? wallpaper.startsWith('#') || wallpaper.startsWith('rgb')
             ? { backgroundColor: wallpaper }
             : { backgroundImage: `url(${wallpaper})`, backgroundSize: 'cover', backgroundPosition: 'center' }
@@ -329,50 +328,31 @@ export default function Desktop() {
                     className="relative h-[100dvh] min-h-[100svh] w-full overflow-hidden"
                     style={bgStyle}
                     data-scheme="primary"
+                    data-wallpaper-theme={wallpaperTheme}
                     onClick={handleBackgroundTap}
                 >
-                    {/* --- POSTHOG STYLE WALLPAPER LAYOUT --- */}
-                    {activeGardenConfig && (
-                        <div className="absolute inset-0 pointer-events-none z-0">
-                            {/* Light mode repeating texture */}
-                            <div
-                                className="absolute inset-0 opacity-100 dark:opacity-0 transition-opacity duration-300"
-                                style={{
-                                    backgroundImage: `url('${activeGardenConfig.lightTexture}')`,
-                                    backgroundSize: '100px 100px',
-                                    backgroundRepeat: 'repeat',
-                                }}
+                    {isDefaultGarden && (
+                        <div
+                            className="pointer-events-none absolute inset-0 z-0"
+                            style={{
+                                backgroundImage: darkMode ? 'url(/wallpapers/texture-dark.webp)' : 'url(/wallpapers/texture-light.webp)',
+                                backgroundSize: darkMode ? '200px 200px' : '100px 100px',
+                            }}
+                        >
+                            {/* Already compressed at the sizes needed for this decorative layer. */}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                className="absolute right-4 bottom-4 z-10 h-auto w-[clamp(300px,50vw,750px)]"
+                                src={GARDEN_IMAGE}
+                                srcSet={GARDEN_SRC_SET}
+                                sizes="(max-width: 600px) 300px, (max-width: 1500px) 50vw, 750px"
+                                width={600}
+                                height={599}
+                                draggable={false}
+                                alt=""
                             />
-                            {/* Dark mode repeating texture */}
-                            <div
-                                className="absolute inset-0 opacity-0 dark:opacity-100 transition-opacity duration-300"
-                                style={{
-                                    backgroundImage: `url('${activeGardenConfig.darkTexture}')`,
-                                    backgroundSize: '200px 200px',
-                                    backgroundRepeat: 'repeat',
-                                }}
-                            />
-                            {/* Illustration (Bottom Right) */}
-                            <div
-                                className="absolute"
-                                style={{
-                                    bottom: '16px',
-                                    right: '16px',
-                                    width: 'clamp(300px, 50vw, 750px)',
-                                    zIndex: 10,
-                                }}
-                            >
-                                <img
-                                    loading="lazy"
-                                    src={activeGardenConfig.illustration}
-                                    style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'contain' }}
-                                    draggable={false}
-                                    alt="Desktop illustration"
-                                />
-                            </div>
                         </div>
                     )}
-                    {/* --- END WALLPAPER LAYOUT --- */}
                     <StickyNote />
                     <div
                         key={resetKey}

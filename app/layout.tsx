@@ -13,8 +13,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = "https://sahalm.page";
+const socialTitle = "Sahal M | Interactive OS Portfolio";
+const socialDescription = "Explore Sahal M’s interactive desktop portfolio, with projects, a résumé, and certifications.";
+const socialImage = {
+  url: `${siteUrl}/social-preview.png`,
+  width: 1200,
+  height: 630,
+  alt: "Sahal M’s interactive OS portfolio in a retro desktop window",
+};
+
 export const metadata: Metadata = {
-  title: "Sahal M | Interactive OS Portfolio",
+  title: socialTitle,
   description: "Explore the interactive OS-themed portfolio of Sahal M, a Full Stack Web Developer and B.Tech Computer Science graduate building unique digital experiences. ",
   keywords: [
     "Sahal", 
@@ -28,11 +38,18 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Sahal M" }],
   openGraph: {
-    title: "Sahal M | Interactive OS Portfolio",
-    description: "Explore the custom desktop OS-themed portfolio of Sahal M.",
-    url: "https://sahalm.page",
+    title: socialTitle,
+    description: socialDescription,
+    url: siteUrl,
     siteName: "Sahal's OS Portfolio",
     type: "website",
+    images: [socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: socialTitle,
+    description: socialDescription,
+    images: [socialImage],
   },
 };
 

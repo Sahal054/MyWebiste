@@ -28,32 +28,36 @@ function Strikethrough({ children }: { children: React.ReactNode }) {
 }
 
 export default function StickyNote() {
-    const [isOpen, setIsOpen] = useState(false)
+    const [isOpen, setIsOpen] = useState(true)
 
     return (
         <motion.div
-            initial={{ x: 300 }}
-            animate={{ x: isOpen ? 0 : 300 }}
+            initial={false}
+            animate={{ x: isOpen ? '0%' : '100%' }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="fixed right-0 top-24 z-40 flex max-h-[calc(100dvh-8rem)] drop-shadow-2xl"
+            className="absolute right-0 bottom-[min(6rem,25%)] z-40 drop-shadow-2xl sm:top-[min(6rem,25%)] sm:bottom-auto"
         >
             <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="absolute -left-11 top-4 flex h-11 w-11 cursor-pointer items-center justify-center bg-[#f5efe0] drop-shadow-md transition-transform hover:scale-110 active:scale-95"
+                type="button"
+                onClick={() => setIsOpen(open => !open)}
+                className="absolute -left-11 top-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-l-sm bg-[#f5efe0] drop-shadow-md transition-transform hover:scale-95 active:scale-90"
                 aria-label="Toggle Sticky Note"
-                
+                aria-expanded={isOpen}
+                aria-controls="desktop-sticky-note"
             >               
                 <img 
                     src="https://res.cloudinary.com/dmukukwp6/image/upload/post_it_classic_c0c129d5b5.png" 
-                    alt="Toggle Sticky Note"
+                    alt=""
                     className={`w-full h-full object-contain pointer-events-none transition-transform duration-300 ${isOpen ? '-rotate-12' : 'rotate-0'}`}
                     draggable={false}
                 />
             </button>
 
             {/* Retro Lined Paper Body */}
-            <div 
-                className="relative h-[min(400px,calc(100dvh-8rem))] w-[min(300px,calc(100vw-3rem))] overflow-hidden border-y border-l border-black/20"
+            <div
+                id="desktop-sticky-note"
+                inert={!isOpen}
+                className="relative h-[min(14rem,50dvh)] w-[min(14rem,calc(100vw-3rem))] overflow-hidden border-y border-l border-black/20 sm:h-[min(25rem,65dvh)] sm:w-[min(300px,calc(100vw-3rem))]"
                 style={{
                     backgroundColor: '#fef3c7',
                     backgroundImage: `

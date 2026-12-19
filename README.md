@@ -1,4 +1,4 @@
-# Web OS Portfolio
+# MyWebsite · Web OS Portfolio
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -7,21 +7,52 @@
 
 ### A portfolio designed like a desktop operating system.
 
-## Local Configuration
-
-For local development, copy `.env.example` to `.env.local` and set `DISCORD_WEBHOOK_URL` to a newly generated Discord webhook URL. For Docker deployment, create `.env.discord` with the same variable. Do not commit either file or expose the webhook URL in client-side code.
-
-Docker Compose loads `.env.discord` into the `portfolio-os` container automatically when you run `docker compose up --build`.
-
-Contact submissions are rate-limited server-side to 3 accepted messages per client IP every 10 minutes. The Discord webhook URL is never sent to the browser.
-
-If a webhook is ever exposed, revoke it immediately and follow the history-cleanup steps in [SECURITY.md](SECURITY.md). A new environment variable alone does not invalidate a previously leaked webhook.
+[Live portfolio](https://sahalm.page)
 
 I wanted to build something more interactive than a traditional scrolling portfolio.
 
 So I built a browser-based desktop environment where projects, certifications, media, and personal information live inside an interactive OS-style interface.
 
-The interesting part isn't just the UI — it's the architecture behind it.
+## Running Locally
+
+Use Node.js and the pnpm version pinned in [package.json](package.json). If you already have a checkout, run the install and dev commands from that directory.
+
+```bash
+git clone https://github.com/Sahal054/MyWebsite.git
+cd MyWebsite
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Double-click desktop icons to open them, or tap once on a touch device.
+
+To enable the contact form, copy [`.env.example`](.env.example) to `.env.local` and set `DISCORD_WEBHOOK_URL`. The rest of the portfolio runs without it. Keep the webhook in server-side environment files and revoke it in Discord if it is ever exposed.
+
+Run `pnpm lint` and `pnpm typecheck` to check local changes.
+
+### Docker
+
+With Docker and the Compose plugin installed, start only the local portfolio service:
+
+```bash
+cp .env.example .env.discord
+docker compose up --build portfolio-os
+```
+
+Open [http://localhost:3000](http://localhost:3000). Compose expects `.env.discord`; set `DISCORD_WEBHOOK_URL` there if you want the contact form to work. For tunnel deployments, set `CLOUDFLARE_TUNNEL_TOKEN` in the environment and run `docker compose up --build` to start both services.
+
+### Production Build
+
+The build uses Next.js standalone output. To run it locally with static assets:
+
+```bash
+pnpm build
+cp -R public .next/standalone/
+cp -R .next/static .next/standalone/.next/
+HOSTNAME=127.0.0.1 node .next/standalone/server.js
+```
+
+Set `DISCORD_WEBHOOK_URL` in the server process environment if the production contact form is enabled.
 
 ---
 
@@ -30,7 +61,7 @@ The interesting part isn't just the UI — it's the architecture behind it.
 - Interact with a desktop-style environment
 -  Open folders and applications
 -  Move, minimize, maximize, and restore windows
--  Use a persistent sticky note
+-  Open the sticky note to see current projects and tasks
 -  Create and manage files within the browser
 -  View images and videos
 -  Open certifications through a custom PDF viewer
@@ -185,7 +216,6 @@ Used for lightweight persistent data:
 - Wallpaper state
 - Folder metadata
 - Document information
-- Sticky notes
 
 ### IndexedDB
 
@@ -295,7 +325,8 @@ New applications can be added as independent window components without having to
 ├── app/
 │   ├── api/
 │   │   ├── contact/
-│   │   └── certifications/
+│   │   ├── certifications/
+│   │   └── server-stats/
 │   │
 │   └── page.tsx
 │
@@ -317,45 +348,7 @@ The structure keeps application logic, shared state, server-side routes, and UI 
 
 ---
 
-# Running Locally
-
-Clone the repository:
-
-```bash
-git clone https://github.com/Sahal054/MyWebiste.git
-cd MyWebiste
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Start the development server:
-
-```bash
-npm run dev
-```
-
-Open:
-
-```text
-http://localhost:3000
-```
-
----
-
-#  Production Build
-
-```bash
-npm run build
-npm run start
-```
-
----
-
-#  Configuration
+## Configuration
 
 Before deploying, configure:
 
@@ -372,7 +365,7 @@ file, and edits in the browser or `DEFAULT_CONTENT` do not change the downloadab
 
 ### Contact API
 
-Set the Discord webhook through an environment variable rather than committing it to the repository.
+The contact route sends messages through the Discord webhook and accepts up to three submissions per client IP every ten minutes. The webhook URL stays on the server.
 
 ### Certifications
 

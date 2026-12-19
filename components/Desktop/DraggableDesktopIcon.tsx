@@ -13,8 +13,10 @@ interface DraggableDesktopIconProps {
 
 export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTrash, onDropOnFolder }: DraggableDesktopIconProps) {
     const iconRef = useRef<HTMLDivElement>(null)
-    const previousSlotPositionRef = useRef<{ left: number; top: number } | null>(null)
-    const { setIsHoveringTrash, wallpaper, darkMode } = useApp();
+    const droppedPositionRef = useRef<{ left: number; top: number } | null>(null)
+    const slotOffsetRef = useRef<{ left: number; top: number } | null>(null)
+    const isDraggingRef = useRef(false)
+    const { setIsHoveringTrash, wallpaper } = useApp();
     const isHoveringRef = useRef(false); // Tracks state without forcing re-renders
     const didDragRef = useRef(false)
     const pointerTypeRef = useRef('mouse')
@@ -109,25 +111,28 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
 
     const [isMobile, setIsMobile] = useState(false)
 
-    const rebaseIconPosition = useCallback(() => {
+    const fitIconToCanvas = useCallback(() => {
+        if (isDraggingRef.current) return
         const icon = iconRef.current
         const slot = icon?.offsetParent
-        if (!(slot instanceof HTMLElement)) return
+        const desktop = constraintsRef.current
+        if (!icon || !(slot instanceof HTMLElement) || !desktop) return
 
+        const position = droppedPositionRef.current
+        if (!position) {
+            // Icons that haven't been moved should follow their grid slots.
+            x.set(0)
+            y.set(0)
+            return
+        }
+
+        const bounds = desktop.getBoundingClientRect()
         const slotRect = slot.getBoundingClientRect()
-        const currentSlotPosition = {
-            left: slotRect.left,
-            top: slotRect.top,
-        }
-        const previousSlotPosition = previousSlotPositionRef.current
-        if (previousSlotPosition) {
-            const deltaX = currentSlotPosition.left - previousSlotPosition.left
-            const deltaY = currentSlotPosition.top - previousSlotPosition.top
-            if (deltaX !== 0) x.set(x.get() - deltaX)
-            if (deltaY !== 0) y.set(y.get() - deltaY)
-        }
-        previousSlotPositionRef.current = currentSlotPosition
-    }, [x, y])
+        const left = Math.max(0, Math.min(position.left, bounds.width - icon.offsetWidth))
+        const top = Math.max(0, Math.min(position.top, bounds.height - icon.offsetHeight))
+        x.set(bounds.left + left - slotRect.left)
+        y.set(bounds.top + top - slotRect.top)
+    }, [constraintsRef, x, y])
 
     useEffect(() => {
         const check = () => setIsMobile(window.innerWidth < 640)
@@ -142,33 +147,40 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
     }, [])
 
     useLayoutEffect(() => {
-        rebaseIconPosition()
+        const slot = iconRef.current?.offsetParent
+        if (!(slot instanceof HTMLElement)) return
+        const previous = slotOffsetRef.current
+        if (previous?.left === slot.offsetLeft && previous.top === slot.offsetTop) return
+        slotOffsetRef.current = { left: slot.offsetLeft, top: slot.offsetTop }
+        fitIconToCanvas()
     })
 
     useEffect(() => {
-        const icon = iconRef.current
-        const slot = icon?.offsetParent
-        const grid = slot?.parentElement
-        if (!(grid instanceof HTMLElement)) return
-
+        const desktop = constraintsRef.current
+        if (!desktop) return
+        let frame = 0
         const handleResize = () => {
-            rebaseIconPosition()
+            // Run after Motion has adjusted its own drag constraints.
+            cancelAnimationFrame(frame)
+            frame = requestAnimationFrame(fitIconToCanvas)
         }
 
         window.addEventListener('resize', handleResize)
         const resizeObserver = typeof ResizeObserver !== 'undefined'
             ? new ResizeObserver(handleResize)
             : null
-        resizeObserver?.observe(grid)
+        resizeObserver?.observe(desktop)
 
         return () => {
             window.removeEventListener('resize', handleResize)
             resizeObserver?.disconnect()
+            cancelAnimationFrame(frame)
         }
-    }, [rebaseIconPosition])
+    }, [constraintsRef, fitIconToCanvas])
 
     // Checks if the mouse coordinates intersect with the Trash icon
     const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+        isDraggingRef.current = false
         isHoveringRef.current = false
         setIsHoveringTrash(false)
         clearDropTargetHighlight()
@@ -203,7 +215,14 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
 
         const draggedRect = draggedElement.getBoundingClientRect()
         const desktopRect = constraintsRef.current?.getBoundingClientRect()
-        if (!desktopRect) return
+        const slot = draggedElement.offsetParent
+        if (!desktopRect || !(slot instanceof HTMLElement)) return
+
+        const slotRect = slot.getBoundingClientRect()
+        droppedPositionRef.current = {
+            left: slotRect.left + x.get() - desktopRect.left,
+            top: slotRect.top + y.get() - desktopRect.top,
+        }
 
         const otherRects = Array.from(document.querySelectorAll('[data-desktop-icon-id]'))
             .filter(element => element !== draggedElement)
@@ -237,6 +256,8 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
             })[0]
 
         if (candidate) {
+            droppedPositionRef.current.left += candidate.left - draggedRect.left
+            droppedPositionRef.current.top += candidate.top - draggedRect.top
             void controls.start({
                 x: x.get() + candidate.left - draggedRect.left,
                 y: y.get() + candidate.top - draggedRect.top,
@@ -251,7 +272,7 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
             didDragRef.current = false
             return
         }
-        if (pointerTypeRef.current === 'touch') {
+        if (pointerTypeRef.current === 'touch' || event.detail === 0) {
             app.onClick?.()
         } else {
             event.currentTarget.focus()
@@ -285,7 +306,10 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
                 didDragRef.current = false
                 pointerTypeRef.current = event.pointerType
             }}
-            onDragStart={() => { didDragRef.current = true }}
+            onDragStart={() => {
+                didDragRef.current = true
+                isDraggingRef.current = true
+            }}
             onDrag={handleDrag}       //    Track drag in real time
             onDragEnd={handleDragEnd}
             onClick={handleClick}
@@ -309,7 +333,7 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
             // className={`flex flex-col items-center justify-center w-24 h-24 gap-2 cursor-pointer group active:cursor-grabbing transition-colors absolute z-10 ${isPlainImageIcon ? 'hover:bg-transparent' : 'hover:bg-black/5 rounded-lg'}`}
                     // className={`flex flex-col items-center justify-center w-24 h-24 gap-2 cursor-pointer group active:cursor-grabbing transition-colors absolute z-10 hover:bg-black/4 rounded-lg`}
 
-            className={`flex flex-col items-center justify-center w-24 h-24 gap-2 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${darkMode ? 'focus:bg-blue-900/50' : 'focus:bg-blue-100/60'} cursor-pointer group active:cursor-grabbing transition-colors absolute z-10 hover:bg-black/4 rounded-lg`}
+            className="desktop-icon absolute z-10 flex h-24 w-24 flex-col items-center justify-center gap-2 rounded-sm border border-transparent touch-manipulation cursor-pointer group active:cursor-grabbing transition-colors focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-offset-2"
         >
             {/* <div className={`flex items-center justify-center overflow-hidden ${isPlainImageIcon ? 'w-12 h-12 bg-transparent border-0 shadow-none rounded-none' : 'w-14 h-14 bg-white border-2 border-primary shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rounded-xl group-hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-shadow'}`}></div> */}
             <div className={`flex items-center justify-center overflow-hidden 'w-12 h-12 bg-transparent border-0 shadow-none rounded-none group-hover:shadow-[0.5px_0.5px_0.5px_0.5px_rgba(0,0,0,1)] transition-shadow'}`}>
@@ -332,7 +356,7 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
             {!isMobile && (
                 <span
                     aria-hidden="true"
-                    className={`pointer-events-none absolute top-full left-1/2 -translate-x-1/2 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-normal select-none transition-opacity duration-150 ${showHint ? 'opacity-75' : 'opacity-0'} ${darkMode ? 'bg-[#252837]/80 text-gray-200' : 'bg-[#fffaf0]/80 text-gray-700'}`}
+                    className={`desktop-icon-hint pointer-events-none absolute top-full left-1/2 -translate-x-1/2 whitespace-nowrap border px-1.5 py-0.5 font-mono text-[10px] leading-3 select-none transition-opacity duration-150 ${showHint ? 'opacity-100' : 'opacity-0'}`}
                 >
                     Double-click to open
                 </span>
