@@ -385,11 +385,7 @@ function createEmptyDesktopState() {
         savedDocs: [] as SavedDoc[],
         projectFolderItems: [] as string[],
         userFolders: [] as UserFolder[],
-<<<<<<< HEAD
-        initializationSucceeded: false,
-=======
         initialized: false,
->>>>>>> 0f8ac99 (Address PR review feedback)
     }
 }
 
@@ -455,14 +451,6 @@ function readInitialDesktopState() {
                 createdAt: Date.now(),
             }
 
-<<<<<<< HEAD
-            const pf = localStorage.getItem('project-folder')
-            if (pf) state.projectFolderItems = JSON.parse(pf)
-            const uf = localStorage.getItem(FOLDERS_KEY)
-            if (uf) state.userFolders = JSON.parse(uf)
-            state.initializationSucceeded = true
-        } catch {}  
-=======
             state.savedDocs = [imgDoc, movDoc, aboutDoc, homeDoc]
         }
 
@@ -471,7 +459,6 @@ function readInitialDesktopState() {
         const uf = localStorage.getItem(FOLDERS_KEY)
         if (uf) state.userFolders = JSON.parse(uf)
         state.initialized = true
->>>>>>> 0f8ac99 (Address PR review feedback)
     } catch {}
     return state
 }
@@ -546,11 +533,7 @@ function InitializedAppProvider({
 
     useEffect(() => {
         // Persist migrations after initialization, without triggering more state updates.
-<<<<<<< HEAD
-        if (!initialState.initializationSucceeded) return
-=======
         if (!initialState.initialized) return
->>>>>>> 0f8ac99 (Address PR review feedback)
         try {
             localStorage.setItem(DOCS_KEY, JSON.stringify(initialState.savedDocs))
             localStorage.setItem(ABOUT_CONTENT_VERSION_KEY, ABOUT_CONTENT_VERSION)
