@@ -23,6 +23,7 @@ export interface SavedDoc {
 
 interface AppContextValue {
     isHydrated: boolean
+    storageReadOnly: boolean
     isNotificationsOpen: boolean
     setNotificationsOpen: (open: boolean) => void
     websiteMode: boolean
@@ -836,6 +837,7 @@ function InitializedAppProvider({
         <AppContext.Provider
             value={{
                 isHydrated,
+                storageReadOnly,
                 isNotificationsOpen,
                 setNotificationsOpen,
                 websiteMode: false,
