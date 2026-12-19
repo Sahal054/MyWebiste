@@ -22,6 +22,7 @@ export interface SavedDoc {
 }
 
 interface AppContextValue {
+    isHydrated: boolean
     isNotificationsOpen: boolean
     setNotificationsOpen: (open: boolean) => void
     websiteMode: boolean
@@ -486,6 +487,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         <InitializedAppProvider
             key={hydrated ? 'hydrated' : 'server'}
             initialState={initialState}
+            isHydrated={hydrated}
             showStorageFailure={hydrated && !initialState.initialized}
         >
             {children}
@@ -496,10 +498,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 function InitializedAppProvider({
     children,
     initialState: desktopState,
+    isHydrated,
     showStorageFailure,
 }: {
     children: React.ReactNode
     initialState: ReturnType<typeof createEmptyDesktopState>
+    isHydrated: boolean
     showStorageFailure: boolean
 }) {
     const [initialState] = useState(desktopState)
@@ -569,12 +573,15 @@ function InitializedAppProvider({
     }, [])
 
     useEffect(() => {
-        if (!initialState.initialized) return
         const html = document.documentElement
         if (darkMode) html.classList.add('dark')
         else html.classList.remove('dark')
-        localStorage.setItem('darkMode', String(darkMode))
-    }, [darkMode, initialState.initialized])
+        if (!storageReadOnly) {
+            try {
+                localStorage.setItem('darkMode', String(darkMode))
+            } catch {}
+        }
+    }, [darkMode, storageReadOnly])
 
     const toggleDarkMode = () => {
         if (storageReadOnly) return
@@ -845,6 +852,7 @@ function InitializedAppProvider({
     return (
         <AppContext.Provider
             value={{
+                isHydrated,
                 isNotificationsOpen,
                 setNotificationsOpen,
                 websiteMode: false,
