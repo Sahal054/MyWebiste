@@ -73,6 +73,74 @@
   .text-secondary { color: rgb(var(--text-secondary)); }
   .text-muted { color: rgb(var(--text-muted)); }
 
+  [data-wallpaper-theme] {
+    --icon-hover: #80808014;
+    --icon-selection: #3e3c43b3;
+    --icon-border: #b0a8b3;
+    --icon-focus-outline: #e9e1eb;
+    --icon-hint-surface: #302c34;
+    --icon-hint-text: #f5eef5;
+    --icon-hint-shadow: #19171b;
+  }
+
+  [data-wallpaper-theme='garden'] {
+    --icon-hover: #0000000a;
+    --icon-selection: #f4d7a4b3;
+    --icon-border: #a68151;
+    --icon-focus-outline: #79562d;
+    --icon-hint-surface: #fff2d8;
+    --icon-hint-text: #4a3420;
+    --icon-hint-shadow: #c7ac85;
+  }
+
+  .dark [data-wallpaper-theme='garden'] {
+    --icon-hover: #ffffff0d;
+    --icon-selection: #d7a86e33;
+    --icon-border: #b39162;
+    --icon-focus-outline: #e5bd87;
+    --icon-hint-surface: #302820;
+    --icon-hint-text: #f5dfba;
+    --icon-hint-shadow: #17120e;
+  }
+
+  [data-wallpaper-theme='xp'] {
+    --icon-selection: #263f20b3;
+    --icon-border: #a9cd81;
+    --icon-focus-outline: #e5f5cb;
+    --icon-hint-surface: #293a23;
+    --icon-hint-text: #f0f5dc;
+    --icon-hint-shadow: #172512;
+  }
+
+  [data-wallpaper-theme='vaporwave'] {
+    --icon-selection: #3b3159bf;
+    --icon-border: #c1a8df;
+    --icon-focus-outline: #efdcff;
+    --icon-hint-surface: #332844;
+    --icon-hint-text: #f5e7ff;
+    --icon-hint-shadow: #1d152b;
+  }
+
+  .desktop-icon:hover {
+    background-color: var(--icon-hover);
+  }
+
+  .desktop-icon:focus {
+    background-color: var(--icon-selection);
+    border-color: var(--icon-border);
+  }
+
+  .desktop-icon:focus-visible {
+    outline-color: var(--icon-focus-outline);
+  }
+
+  .desktop-icon-hint {
+    background-color: var(--icon-hint-surface);
+    border-color: var(--icon-border);
+    color: var(--icon-hint-text);
+    box-shadow: 2px 2px 0 var(--icon-hint-shadow);
+  }
+
   .drop-target-retro {
     outline: 2px dashed #8b5e3c;
     outline-offset: 3px;

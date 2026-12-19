@@ -14,7 +14,7 @@ interface DraggableDesktopIconProps {
 export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTrash, onDropOnFolder }: DraggableDesktopIconProps) {
     const iconRef = useRef<HTMLDivElement>(null)
     const previousSlotPositionRef = useRef<{ left: number; top: number } | null>(null)
-    const { setIsHoveringTrash, wallpaper, darkMode } = useApp();
+    const { setIsHoveringTrash, wallpaper } = useApp();
     const isHoveringRef = useRef(false); // Tracks state without forcing re-renders
     const didDragRef = useRef(false)
     const pointerTypeRef = useRef('mouse')
@@ -309,11 +309,7 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
             // className={`flex flex-col items-center justify-center w-24 h-24 gap-2 cursor-pointer group active:cursor-grabbing transition-colors absolute z-10 ${isPlainImageIcon ? 'hover:bg-transparent' : 'hover:bg-black/5 rounded-lg'}`}
                     // className={`flex flex-col items-center justify-center w-24 h-24 gap-2 cursor-pointer group active:cursor-grabbing transition-colors absolute z-10 hover:bg-black/4 rounded-lg`}
 
-            className={`absolute z-10 flex h-24 w-24 flex-col items-center justify-center gap-2 rounded-sm border border-transparent touch-manipulation cursor-pointer group active:cursor-grabbing transition-colors focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-offset-2 ${
-                darkMode
-                    ? 'hover:bg-white/5 focus:border-[#b39162] focus:bg-[#d7a86e]/20 focus-visible:outline-[#e5bd87]'
-                    : 'hover:bg-black/4 focus:border-[#a68151] focus:bg-[#f4d7a4]/70 focus-visible:outline-[#79562d]'
-            }`}
+            className="desktop-icon absolute z-10 flex h-24 w-24 flex-col items-center justify-center gap-2 rounded-sm border border-transparent touch-manipulation cursor-pointer group active:cursor-grabbing transition-colors focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-offset-2"
         >
             {/* <div className={`flex items-center justify-center overflow-hidden ${isPlainImageIcon ? 'w-12 h-12 bg-transparent border-0 shadow-none rounded-none' : 'w-14 h-14 bg-white border-2 border-primary shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rounded-xl group-hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-shadow'}`}></div> */}
             <div className={`flex items-center justify-center overflow-hidden 'w-12 h-12 bg-transparent border-0 shadow-none rounded-none group-hover:shadow-[0.5px_0.5px_0.5px_0.5px_rgba(0,0,0,1)] transition-shadow'}`}>
@@ -336,11 +332,7 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
             {!isMobile && (
                 <span
                     aria-hidden="true"
-                    className={`pointer-events-none absolute top-full left-1/2 -translate-x-1/2 whitespace-nowrap border px-1.5 py-0.5 font-mono text-[10px] leading-3 select-none transition-opacity duration-150 ${showHint ? 'opacity-100' : 'opacity-0'} ${
-                        darkMode
-                            ? 'border-[#b39162] bg-[#302820] text-[#f5dfba] shadow-[2px_2px_0_#17120e]'
-                            : 'border-[#a68151] bg-[#fff2d8] text-[#4a3420] shadow-[2px_2px_0_#c7ac85]'
-                    }`}
+                    className={`desktop-icon-hint pointer-events-none absolute top-full left-1/2 -translate-x-1/2 whitespace-nowrap border px-1.5 py-0.5 font-mono text-[10px] leading-3 select-none transition-opacity duration-150 ${showHint ? 'opacity-100' : 'opacity-0'}`}
                 >
                     Double-click to open
                 </span>
