@@ -20,6 +20,7 @@ export default function DocEditorWindow() {
         isNewDocMinimized, setNewDocMinimized,
         openSavedDocId, setOpenSavedDocId,
         savedDocs, addSavedDoc, updateSavedDoc,
+        storageReadOnly,
     } = useApp()
 
     const dragControls = useDragControls()
@@ -80,7 +81,7 @@ export default function DocEditorWindow() {
 
     // Save: create a new desktop file or update an existing one
     const saveDoc = useCallback(() => {
-        if (!editorRef.current) return
+        if (storageReadOnly || !editorRef.current) return
         const content = editorRef.current.innerHTML
         if (currentDocId) {
             updateSavedDoc(currentDocId, content)
@@ -93,7 +94,7 @@ export default function DocEditorWindow() {
         }
         setSaveStatus('saved')
         setTimeout(() => setSaveStatus('idle'), 2000)
-    }, [currentDocId, filename, addSavedDoc, updateSavedDoc, setOpenSavedDocId])
+    }, [currentDocId, filename, addSavedDoc, updateSavedDoc, setOpenSavedDocId, storageReadOnly])
 
     // Ctrl+S / Cmd+S
     useEffect(() => {
@@ -202,13 +203,14 @@ export default function DocEditorWindow() {
                         <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1 text-[13px] font-semibold text-gray-700 dark:text-gray-200">
                             {editingFilename ? (
                                 <input autoFocus value={filename}
+                                    disabled={storageReadOnly}
                                     onChange={e => setFilename(e.target.value)}
                                     onBlur={() => setEditingFilename(false)}
                                     onKeyDown={e => e.key === 'Enter' && setEditingFilename(false)}
                                     onPointerDown={e => e.stopPropagation()}
                                     className="bg-transparent border-b border-current outline-none w-40 text-center" />
                             ) : (
-                                <button onPointerDown={e => e.stopPropagation()} onClick={() => setEditingFilename(true)}
+                                <button disabled={storageReadOnly} onPointerDown={e => e.stopPropagation()} onClick={() => setEditingFilename(true)}
                                     className="flex items-center gap-0.5 hover:opacity-60 transition-opacity">
                                     {filename}<ChevronDown className="w-3 h-3 opacity-50" />
                                 </button>
@@ -217,16 +219,19 @@ export default function DocEditorWindow() {
 
                         {/* Save button */}
                         <button
+                            disabled={storageReadOnly}
                             onPointerDown={e => e.stopPropagation()}
                             onClick={saveDoc}
                             className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-all ${
-                                saveStatus === 'saved'
+                                storageReadOnly
+                                    ? 'cursor-not-allowed opacity-50 text-gray-500 dark:text-gray-400'
+                                    : saveStatus === 'saved'
                                     ? 'bg-green-500 text-white'
                                     : 'bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 text-gray-700 dark:text-gray-200'
                             }`}
                         >
                             <Save className="w-3 h-3" />
-                            {saveStatus === 'saved' ? 'Saved!' : currentDocId ? 'Save' : 'Save to Desktop'}
+                            {storageReadOnly ? 'Read-only' : saveStatus === 'saved' ? 'Saved!' : currentDocId ? 'Save' : 'Save to Desktop'}
                         </button>
                     </div>
 
@@ -236,7 +241,7 @@ export default function DocEditorWindow() {
                             { Icon: Undo,      cmd: 'undo',          title: 'Undo' },
                             { Icon: Redo,      cmd: 'redo',          title: 'Redo' },
                         ] as const).map(({ Icon, cmd, title }) => (
-                            <button key={cmd} onPointerDown={e => { e.preventDefault(); exec(cmd) }} title={title}
+                            <button key={cmd} disabled={storageReadOnly} onPointerDown={e => { e.preventDefault(); exec(cmd) }} title={title}
                                 className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-white/10 transition-colors text-gray-700 dark:text-gray-300">
                                 <Icon className="w-3.5 h-3.5" />
                             </button>
@@ -247,7 +252,7 @@ export default function DocEditorWindow() {
                             { Icon: Italic,    cmd: 'italic',        title: 'Italic' },
                             { Icon: Underline, cmd: 'underline',     title: 'Underline' },
                         ] as const).map(({ Icon, cmd, title }) => (
-                            <button key={cmd} onPointerDown={e => { e.preventDefault(); exec(cmd) }} title={title}
+                            <button key={cmd} disabled={storageReadOnly} onPointerDown={e => { e.preventDefault(); exec(cmd) }} title={title}
                                 className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-white/10 transition-colors text-gray-700 dark:text-gray-300">
                                 <Icon className="w-3.5 h-3.5" />
                             </button>
@@ -258,7 +263,7 @@ export default function DocEditorWindow() {
                             { Icon: AlignCenter, cmd: 'justifyCenter', title: 'Align Center' },
                             { Icon: AlignRight,  cmd: 'justifyRight',  title: 'Align Right' },
                         ] as const).map(({ Icon, cmd, title }) => (
-                            <button key={cmd} onPointerDown={e => { e.preventDefault(); exec(cmd) }} title={title}
+                            <button key={cmd} disabled={storageReadOnly} onPointerDown={e => { e.preventDefault(); exec(cmd) }} title={title}
                                 className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-white/10 transition-colors text-gray-700 dark:text-gray-300">
                                 <Icon className="w-3.5 h-3.5" />
                             </button>
@@ -268,7 +273,7 @@ export default function DocEditorWindow() {
                     {/* ── Editor ── */}
                     <div
                         ref={editorRef}
-                        contentEditable
+                        contentEditable={!storageReadOnly}
                         suppressContentEditableWarning
                         spellCheck
                         className={`document-editor min-w-0 flex-1 overflow-y-auto outline-none text-[14px] leading-relaxed bg-white dark:bg-[#1e2130] text-gray-900 dark:text-gray-100 ${
