@@ -383,6 +383,7 @@ function readInitialDesktopState() {
         savedDocs: [] as SavedDoc[],
         projectFolderItems: [] as string[],
         userFolders: [] as UserFolder[],
+        initializationSucceeded: false,
     }
     try {
         const savedDark = localStorage.getItem('darkMode') === 'true'
@@ -453,6 +454,7 @@ function readInitialDesktopState() {
             if (pf) state.projectFolderItems = JSON.parse(pf)
             const uf = localStorage.getItem(FOLDERS_KEY)
             if (uf) state.userFolders = JSON.parse(uf)
+            state.initializationSucceeded = true
         } catch {}  
     } catch {}
     return state
@@ -507,6 +509,7 @@ function InitializedAppProvider({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         // Persist migrations after initialization, without triggering more state updates.
+        if (!initialState.initializationSucceeded) return
         try {
             localStorage.setItem(DOCS_KEY, JSON.stringify(initialState.savedDocs))
             localStorage.setItem(ABOUT_CONTENT_VERSION_KEY, ABOUT_CONTENT_VERSION)
