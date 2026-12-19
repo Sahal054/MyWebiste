@@ -13,7 +13,9 @@ interface DraggableDesktopIconProps {
 
 export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTrash, onDropOnFolder }: DraggableDesktopIconProps) {
     const iconRef = useRef<HTMLDivElement>(null)
-    const previousSlotPositionRef = useRef<{ left: number; top: number } | null>(null)
+    const droppedPositionRef = useRef<{ left: number; top: number } | null>(null)
+    const slotOffsetRef = useRef<{ left: number; top: number } | null>(null)
+    const isDraggingRef = useRef(false)
     const { setIsHoveringTrash, wallpaper } = useApp();
     const isHoveringRef = useRef(false); // Tracks state without forcing re-renders
     const didDragRef = useRef(false)
@@ -109,25 +111,28 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
 
     const [isMobile, setIsMobile] = useState(false)
 
-    const rebaseIconPosition = useCallback(() => {
+    const fitIconToCanvas = useCallback(() => {
+        if (isDraggingRef.current) return
         const icon = iconRef.current
         const slot = icon?.offsetParent
-        if (!(slot instanceof HTMLElement)) return
+        const desktop = constraintsRef.current
+        if (!icon || !(slot instanceof HTMLElement) || !desktop) return
 
+        const position = droppedPositionRef.current
+        if (!position) {
+            // Icons that haven't been moved should follow their grid slots.
+            x.set(0)
+            y.set(0)
+            return
+        }
+
+        const bounds = desktop.getBoundingClientRect()
         const slotRect = slot.getBoundingClientRect()
-        const currentSlotPosition = {
-            left: slotRect.left,
-            top: slotRect.top,
-        }
-        const previousSlotPosition = previousSlotPositionRef.current
-        if (previousSlotPosition) {
-            const deltaX = currentSlotPosition.left - previousSlotPosition.left
-            const deltaY = currentSlotPosition.top - previousSlotPosition.top
-            if (deltaX !== 0) x.set(x.get() - deltaX)
-            if (deltaY !== 0) y.set(y.get() - deltaY)
-        }
-        previousSlotPositionRef.current = currentSlotPosition
-    }, [x, y])
+        const left = Math.max(0, Math.min(position.left, bounds.width - icon.offsetWidth))
+        const top = Math.max(0, Math.min(position.top, bounds.height - icon.offsetHeight))
+        x.set(bounds.left + left - slotRect.left)
+        y.set(bounds.top + top - slotRect.top)
+    }, [constraintsRef, x, y])
 
     useEffect(() => {
         const check = () => setIsMobile(window.innerWidth < 640)
@@ -142,33 +147,40 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
     }, [])
 
     useLayoutEffect(() => {
-        rebaseIconPosition()
+        const slot = iconRef.current?.offsetParent
+        if (!(slot instanceof HTMLElement)) return
+        const previous = slotOffsetRef.current
+        if (previous?.left === slot.offsetLeft && previous.top === slot.offsetTop) return
+        slotOffsetRef.current = { left: slot.offsetLeft, top: slot.offsetTop }
+        fitIconToCanvas()
     })
 
     useEffect(() => {
-        const icon = iconRef.current
-        const slot = icon?.offsetParent
-        const grid = slot?.parentElement
-        if (!(grid instanceof HTMLElement)) return
-
+        const desktop = constraintsRef.current
+        if (!desktop) return
+        let frame = 0
         const handleResize = () => {
-            rebaseIconPosition()
+            // Run after Motion has adjusted its own drag constraints.
+            cancelAnimationFrame(frame)
+            frame = requestAnimationFrame(fitIconToCanvas)
         }
 
         window.addEventListener('resize', handleResize)
         const resizeObserver = typeof ResizeObserver !== 'undefined'
             ? new ResizeObserver(handleResize)
             : null
-        resizeObserver?.observe(grid)
+        resizeObserver?.observe(desktop)
 
         return () => {
             window.removeEventListener('resize', handleResize)
             resizeObserver?.disconnect()
+            cancelAnimationFrame(frame)
         }
-    }, [rebaseIconPosition])
+    }, [constraintsRef, fitIconToCanvas])
 
     // Checks if the mouse coordinates intersect with the Trash icon
     const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+        isDraggingRef.current = false
         isHoveringRef.current = false
         setIsHoveringTrash(false)
         clearDropTargetHighlight()
@@ -203,7 +215,14 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
 
         const draggedRect = draggedElement.getBoundingClientRect()
         const desktopRect = constraintsRef.current?.getBoundingClientRect()
-        if (!desktopRect) return
+        const slot = draggedElement.offsetParent
+        if (!desktopRect || !(slot instanceof HTMLElement)) return
+
+        const slotRect = slot.getBoundingClientRect()
+        droppedPositionRef.current = {
+            left: slotRect.left + x.get() - desktopRect.left,
+            top: slotRect.top + y.get() - desktopRect.top,
+        }
 
         const otherRects = Array.from(document.querySelectorAll('[data-desktop-icon-id]'))
             .filter(element => element !== draggedElement)
@@ -237,6 +256,8 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
             })[0]
 
         if (candidate) {
+            droppedPositionRef.current.left += candidate.left - draggedRect.left
+            droppedPositionRef.current.top += candidate.top - draggedRect.top
             void controls.start({
                 x: x.get() + candidate.left - draggedRect.left,
                 y: y.get() + candidate.top - draggedRect.top,
@@ -285,7 +306,10 @@ export default function DraggableDesktopIcon({ app, constraintsRef, onDropOnTras
                 didDragRef.current = false
                 pointerTypeRef.current = event.pointerType
             }}
-            onDragStart={() => { didDragRef.current = true }}
+            onDragStart={() => {
+                didDragRef.current = true
+                isDraggingRef.current = true
+            }}
             onDrag={handleDrag}       //    Track drag in real time
             onDragEnd={handleDragEnd}
             onClick={handleClick}
